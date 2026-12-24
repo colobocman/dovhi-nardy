@@ -52,6 +52,7 @@ p{margin:0 0 8px}.mut{color:var(--mut)}
 .loss{color:var(--tone);font-variant-numeric:tabular-nums;font-weight:600}
 summary{cursor:pointer;color:var(--mut);padding:10px 0;min-height:44px}
 .log{color:var(--mut);font-size:15px}.log div{padding:2px 0}
+.goto{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;margin:3px 0;padding:6px 12px;border-radius:12px;background:var(--panel);color:var(--fg);text-align:left}.goto b{color:var(--brass);font-size:20px}
 table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
 th:first-child,td:first-child{text-align:left;color:var(--mut)}th{color:var(--mut);font-size:14px}td{font-weight:600}td:first-child{font-weight:400}
@@ -290,7 +291,7 @@ class Game {
     Object.defineProperty(this, "net", {value: net});
     Object.assign(this, {human, level, manual, sides: [START, START], player: first ?? Math.floor(2 * Math.random()),
       phase: "roll", dice: null, moved: [], history: [], turns: [], last: null, result: null, comment: null,
-      earlier: null, queue: [], origin: null, auto: false, win: .5, name: null});
+      ahead: null, queue: [], origin: null, auto: false, win: .5, name: null});
   }
   // `moved` holds the steps {p, die, node} of the turn under way: they are not kept when the page is closed
   plain() { return JSON.parse(JSON.stringify({...this, moved: [], auto: false})); }
@@ -383,19 +384,36 @@ class Game {
     const [text, moves] = this.ownText(chosen), [best_text, best_moves] = this.ownText(best);
     const comment = {n: this.turns.length + 1, roll: this.dice, loss: round(judged.loss), choices: options.length, auto: this.auto, text, moves,
       win: round(value.win), best_text, best_moves, best_win: round(bestValue.win), why: reasons(chosen, best, opp), before: this.sides};
-    if (options.length > 1)
-      this.earlier = {sides: this.sides, dice: this.dice, win: this.win, last: this.last, turns: [...this.turns], history: [...this.history]};
+    this.ahead = null;
     this.win = value.win;
     this.commit(chosen, comment.loss, options);
     this.comment = comment;
   }
-  canBack() { return !!this.earlier && this.phase !== "over"; }
-  back() {                 // the last move is taken back with the answer to it; the same dice will come again
+  choices() { return this.history.filter(h => h.player === this.human && h.choices > 1).map(h => h.n); }     // the turns to go back to
+  canBack() { return this.phase !== "over" && !!this.choices().length; }
+  back(n = this.choices().pop()) {         // the same dice will come again
     if (!this.canBack()) refuse("немає ходу, який можна переграти");
-    const thrown = this.turns.slice(this.earlier.turns.length + 1).map(t => t.roll);
+    const old = Object.fromEntries(["sides", "player", "phase", "dice", "turns", "history", "last", "win", "comment", "queue"].map(k => [k, this[k]]));
+    this.rewind(n);
+    this.ahead = this.ahead || old;        // the game as it was, until another move is made
+  }
+  forward(step = false) {
+    if (!this.ahead) refuse("вперед повертатися нема куди");
+    const ahead = this.ahead, here = this.turns.length + 1;
+    Object.assign(this, ahead, {moved: [], auto: false, ahead: null});
+    const later = this.choices().find(n => n > here);
+    if (step && later) { this.rewind(later); this.ahead = ahead; }
+  }
+  rewind(n) {
+    if (!this.choices().includes(n)) refuse("до цього ходу повернутися не можна");
+    const thrown = this.turns.slice(n).map(t => t.roll), ends = [[START, START], ...this.turns.map(t => t.end)], entry = this.history[n - 2];
     if (this.phase === "move") thrown.push(this.dice);
-    this.queue = [...thrown, ...this.queue];
-    Object.assign(this, this.earlier, {player: this.human, phase: "move", moved: [], auto: false, comment: null, earlier: null});
+    Object.assign(this, {queue: [...thrown, ...this.queue], dice: this.turns[n - 1].roll, sides: ends[n - 1], turns: this.turns.slice(0, n - 1),
+      history: this.history.slice(0, n - 1), last: null, win: .5, player: this.human, phase: "move", result: null, moved: [], auto: false, comment: null});
+    if (!entry) return;
+    const {choices, win, ...last} = entry;
+    this.last = {...last, moves: last.text.split(", ").filter(step => step.includes("→")).map(step => step.split("→")), before: ends[n - 2]};
+    this.win = win ?? .5;                  // games from before 24.12.2026 do not have it
   }
   answer() { if (this.phase === "roll" && this.player !== this.human && !this.manual) this.roll(); }
   reply() {
@@ -412,7 +430,7 @@ class Game {
     const player = this.player, [text, moves] = this.ownText(chosen), before = this.sides;
     this.sides = before.map((side, p) => p === player ? chosen : side);
     const entry = {n: this.turns.length + 1, player, roll: this.dice, text, loss};
-    this.history.push({...entry, choices: options.length});
+    this.history.push({...entry, choices: options.length, win: round(this.win)});
     this.last = {...entry, moves, before};
     this.turns.push({player, roll: this.dice, end: this.sides, auto: this.auto});
     this.moved = []; this.auto = false; this.dice = null;
@@ -433,7 +451,7 @@ class Game {
       made: move ? this.named(this.moved) : [], used: this.moved.map(k => k.die),
       can_undo: !!this.moved.length && !this.auto && !this.only(this.graph().root), can_confirm: move && this.complete(),
       forced: only && only.length ? this.named(only) : null, must_bear: this.bound(), home: this.home(),
-      origin: this.origin && {...this.origin, left: this.queue.length}, can_back: this.canBack(), comment: this.comment, last: this.last, history: this.history,
+      origin: this.origin && {...this.origin, left: this.queue.length}, can_back: this.canBack(), ahead: this.ahead ? this.ahead.turns.length - this.turns.length : 0, comment: this.comment, last: this.last, history: this.history,
       totals: {decisions: judged.length, mistakes: judged.filter(x => x >= SMALL && x < BIG).length, blunders: judged.filter(x => x >= BIG).length, lost: round(sum(judged), 3)},
       result: this.result, win: round(this.win), folder: this.name};
   }
@@ -508,9 +526,15 @@ class Table {
       const old = this.entry(data.again).game;
       if (!old.turns.length) refuse("у тій партії ще не було ходів");
       const first = old.turns[0].player;
-      game = new Game(this.net, {human: old.human, level: old.level, first: data.swap ? 1 - first : first});
-      game.queue = old.turns.map(t => t.roll);
-      game.origin = {name: data.again, swapped: !!data.swap};
+      if (data.at !== undefined) {         // from that turn of the old game, which itself is kept
+        game = Game.from(this.net, {...JSON.parse(JSON.stringify(old)), queue: [], ahead: null});
+        game.rewind(data.at);
+        game.origin = {name: data.again, swapped: false, at: data.at};
+      } else {
+        game = new Game(this.net, {human: old.human, level: old.level, first: data.swap ? 1 - first : first});
+        game.queue = old.turns.map(t => t.roll);
+        game.origin = {name: data.again, swapped: !!data.swap};
+      }
     } else game = new Game(this.net, {human, level: data.level, manual: !!data.manual, first: {me: human, opponent: 1 - human}[data.first]});
     game.name = this.nextName();
     this.game = game;
@@ -553,9 +577,11 @@ class Table {
     else if (action === "roll") this.game.roll(data.dice);
     else if (action === "move") this.game.move(data.from, data.to);
     else if (action === "hint") hints = this.game.hint();
-    else if (["undo", "forced", "bear", "confirm", "back", "answer"].includes(action)) this.game[action]();
+    else if (action === "back") this.game.back(data.n);
+    else if (action === "forward") this.game.forward(!!data.step);
+    else if (["undo", "forced", "bear", "confirm", "answer"].includes(action)) this.game[action]();
     else if (action !== "state") refuse("невідома дія");
-    if (["roll", "confirm", "back", "answer"].includes(action)) this.save();
+    if (["new", "roll", "confirm", "back", "forward", "answer"].includes(action)) this.save();
     return {...this.game.state(), hints};
   }
 }
@@ -1007,7 +1033,11 @@ function drawTexts() {
     if (S.hints) S.hints.forEach((h, i) => words.push(el("button", {className: "pick" + (i === shown ? " on" : ""), onclick: () => { shown = i; picked = null; draw(); }},
       el("span", {}, `${i + 1}. ${h.text}`), el("span", {className: "mut"}, pct(h.win)))));
   }
-  if (S.origin && S.phase !== "over") words.push(el("p", {className: "mut"}, S.origin.left ? `Кидки з партії ${when(S.origin.name)}${S.origin.swapped ? ", ви помінялися ними із суперником" : ""}.` : "Кидки тієї партії скінчилися, далі випадкові."));
+  if (S.ahead && !fly) words.unshift(el("div", {className: "note t4"}, el("div", {}, `Відмотано ходів: ${S.ahead}. Зіграйте інакше, і партія піде новим шляхом.`), el("div", {className: "row"},
+    el("button", {className: "small", disabled: busy, onclick: () => send({action: "forward", step: true})}, "Крок уперед"),
+    el("button", {className: "small", disabled: busy, onclick: () => send({action: "forward"})}, "Повернути все"))));
+  if (S.origin && S.origin.at && S.phase !== "over") words.push(el("p", {className: "mut"}, `Партія від ${when(S.origin.name)}, інакше з ходу ${S.origin.at}. ${S.origin.left ? "Кубики ті самі." : "Кубики тієї партії скінчилися, далі випадкові."}`));
+  else if (S.origin && S.phase !== "over") words.push(el("p", {className: "mut"}, S.origin.left ? `Кидки з партії ${when(S.origin.name)}${S.origin.swapped ? ", ви помінялися ними із суперником" : ""}.` : "Кидки тієї партії скінчилися, далі випадкові."));
   if (last && last.player !== S.human && !fly) words.push(el("p", {className: "mut"}, `Суперник: ${last.roll.join("-")}${last.moves.length ? "" : ", ходу не було"}.${talk && S.phase !== "over" ? ` Ваш шанс виграти ${pct(S.win)}.` : ""}`));
   if (talk && S.comment && !S.hints) {
     const c = S.comment, row = [];
@@ -1016,10 +1046,22 @@ function drawTexts() {
     words.push(note(c, peek ? el("div", {className: "mut"}, "Синє — ваш хід, зелене — кращий.") : null, row.length ? el("div", {className: "row"}, row) : null));
   }
   if (S.history.length) words.push(el("details", {open: !!keep}, el("summary", {}, `Запис партії, ходів: ${S.history.length}`),
-    el("div", {className: "log"}, [...S.history].reverse().map(h => el("div", {}, `${h.n}. ${h.player === S.human ? "Ви" : "Суперник"} ${h.roll.join("-")}: ${h.text}`,
-      talk && h.loss >= .03 ? el("span", {className: "loss t" + tone(h.loss, h.choices)}, `  −${num(h.loss)}`) : null)))));
+    el("p", {className: "mut", style: "font-size:14px"}, S.phase === "over" ? "Торкніться свого ходу зі стрілкою, щоб зіграти звідти інакше. Ця партія збережеться." : "Торкніться свого ходу зі стрілкою, щоб повернутися до нього."),
+    el("div", {className: "log"}, [...S.history].reverse().map(h => {
+      const mine = h.player === S.human, line = [`${h.n}. ${mine ? "Ви" : "Суперник"} ${h.roll.join("-")}: ${h.text}`, talk && h.loss >= .03 ? el("span", {className: "loss t" + tone(h.loss, h.choices)}, `  −${num(h.loss)}`) : null];
+      return mine && h.choices > 1 ? el("button", {className: "goto", disabled: busy, "aria-label": `Повернутися до ходу ${h.n}: ${h.roll.join("-")}, ${h.text}`, onclick: () => playFrom(S.folder && S.folder.split("/").pop(), h.n, true)}, el("span", {}, ...line.filter(Boolean)), el("b", {}, "↶"))
+        : el("div", {}, ...line);
+    }))));
   $("status").textContent = title;
   panel.replaceChildren(...words.filter(Boolean)); actions.replaceChildren(...keys);
+}
+
+// Back to one's own move: in the game on the board, or in a new one that begins like a finished game did
+function playFrom(name, n, here) {
+  if (here && S && S.phase !== "over") { V = null; at = null; clearTimeout(polling); $("panel").scrollTop = 0; return send({action: "back", n}); }
+  if (S && S.phase !== "over" && S.history.length && !confirm("Почати звідси нову партію замість поточної?")) return;
+  at = null; $("panel").scrollTop = 0;
+  send({action: "new", again: name, at: n});
 }
 
 // -- the same dice once more ------------------------------------------------------
@@ -1038,7 +1080,7 @@ function compared() {
   const o = V.origin, mine = V.summary[V.human], end = V.turns[V.turns.length - 1];
   if (!o) return null;
   const how = (over, won) => !over ? "не закінчена" : won ? "перемога" : "поразка", done = end.chosen.reduce((a, b) => a + b, 0) === 0;
-  return el("div", {}, el("h2", {}, o.swapped ? "Після обміну кидками" : "Ті самі кидки, що й минулого разу"),
+  return el("div", {}, el("h2", {}, o.at ? `Та сама партія, інакше з ходу ${o.at}` : o.swapped ? "Після обміну кидками" : "Ті самі кидки, що й минулого разу"),
     el("table", {}, el("tr", {}, el("th", {}), el("th", {}, "Тоді"), el("th", {}, "Тепер")),
       el("tr", {}, el("td", {}, "Результат"), el("td", {}, how(o.over, o.won)), el("td", {}, how(done, end.player === V.human))),
       el("tr", {}, el("td", {}, "Ви віддали очок"), el("td", {}, num(o.lost)), el("td", {}, num(mine.lost)))));
@@ -1060,7 +1102,7 @@ function drawReview(panel, actions) {
   if (at !== null) {
     const r = V.turns[at], more = costly.find(i => i > at), who = r.player === me ? "Ви" : "Суперник";
     $("status").textContent = `Хід ${r.n} з ${V.turns.length}`;
-    panel.replaceChildren(note({...r, who}), el("p", {className: "mut"}, r.loss >= .005 ? "Синє — як зіграно, зелене — як було б краще." : "Синє — як зіграно."));
+    panel.replaceChildren(note({...r, who}, null, r.player === me && r.choices > 1 && V.name ? el("div", {className: "row"}, el("button", {className: "small", disabled: busy, onclick: () => playFrom(V.name, r.n, V.live)}, "↶ Грати звідси")) : null), el("p", {className: "mut"}, r.loss >= .005 ? "Синє — як зіграно, зелене — як було б краще." : "Синє — як зіграно."));
     return actions.replaceChildren(btn("‹", () => open(at - 1), false, at > 0), btn("›", () => open(at + 1), false, at < V.turns.length - 1),
       btn("Підсумок", () => open(null)), btn("Ще помилка", () => open(more), true, more !== undefined));
   }
@@ -1216,6 +1258,15 @@ function draw() { $("app").classList.toggle("reading", !!V && at === null); draw
 $("menu").onclick = openMenu;
 $("talk").onclick = () => { talk = !talk; saved("talk", talk ? "1" : "0"); peek = false; draw(); };
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };
+// on a computer the arrows go back and forward, in the game and in the review
+addEventListener("keydown", e => {
+  const way = {ArrowLeft: -1, ArrowRight: 1}[e.key];
+  if (!way || busy || !S && !V || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (V) { if (at !== null && V.turns[at + way]) open(at + way); return; }
+  if (S.phase !== "move") return;
+  if (way < 0 && (S.can_undo || S.can_back)) send({action: S.can_undo ? "undo" : "back"});
+  if (way > 0 && S.ahead) send({action: "forward", step: true});
+});
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });      // brought back asleep by the "back" button
 addEventListener("resize", () => { fit(); draw(); });
 // the same game may have gone on from another device
