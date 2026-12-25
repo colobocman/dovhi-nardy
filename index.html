@@ -17,12 +17,12 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;color:var(--fg);font:16px/1.42 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;
-  background:radial-gradient(120% 70% at 50% 0,#3a2819 0,var(--bg) 62%) fixed var(--bg)}
+  background:radial-gradient(90% 55% at 50% 12%,#5a3a1f99 0,#0000 70%),radial-gradient(140% 90% at 50% 0,#33221599 0,#0000 70%),linear-gradient(#1f150e,#120b07) fixed var(--bg)}
 #app{height:100dvh;display:grid;grid-template:"head" auto "board" auto "race" auto "panel" minmax(0,1fr) "actions" auto/minmax(0,1fr);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{grid-area:head;display:flex;align-items:center;gap:10px;padding:6px 10px}
+header{grid-area:head;display:flex;align-items:center;gap:6px;padding:6px 8px}
 header h1{flex:1;margin:0;font:600 19px/1.2 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#board{grid-area:board;display:block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board,#wood{grid-area:board;display:block;width:100%;user-select:none;-webkit-user-select:none}#board{position:relative;touch-action:manipulation}#wood{will-change:transform;border-radius:10px;filter:drop-shadow(0 8px 18px #000a)}
 #board.live{touch-action:none}
 #panel{grid-area:panel;overflow:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
 #actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 12px;background:linear-gradient(#0000,var(--bg) 14px)}
@@ -30,13 +30,13 @@ button,select,input{font:inherit;color:inherit;border:0;cursor:pointer}
 input{width:100%;min-height:50px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:17px}
 button:disabled{opacity:.38;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.btn{flex:1 1 0;min-height:50px;padding:0 12px;border-radius:14px;background:var(--raise);font-weight:600;white-space:nowrap}
-.btn.main{flex-grow:1.7;background:linear-gradient(#ecc069,var(--brass));color:var(--ink);box-shadow:0 2px 0 #9a6f24}
+.btn{flex:1 1 0;min-height:50px;padding:0 12px;border-radius:14px;background:linear-gradient(#423126,#32241a);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #0007;font-weight:600;white-space:nowrap}
+.btn.main{flex-grow:1.7;background:linear-gradient(#ecc069,var(--brass));color:var(--ink);box-shadow:inset 0 1px 0 #fff8,0 2px 0 #9a6f24,0 6px 18px #e0ab4a2e}
 .btn.main:active{transform:translateY(2px);box-shadow:none}
 .small{min-height:44px;padding:0 12px;border-radius:12px;background:var(--raise);font-size:15px;font-weight:600}
 .square{width:44px;padding:0;font-size:20px;line-height:1}
-.pill{flex:none;min-width:44px;height:44px;padding:0 13px;border-radius:22px;background:none;color:var(--mut);font-size:15px;font-weight:600;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line)}
-.pill[aria-pressed=true]{color:var(--brass);background:#e0ab4a1f;box-shadow:inset 0 0 0 1.5px var(--brass)}.pill[aria-pressed=true] .cut{display:none}
+.pill{flex:none;min-width:44px;height:44px;padding:0 11px;border-radius:22px;background:none;color:var(--mut);font-size:15px;font-weight:600;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pill[aria-pressed=true]{color:var(--brass);background:#e0ab4a1f;box-shadow:inset 0 0 0 1.5px var(--brass)}.pill[aria-pressed=true] .cut,.pill[aria-pressed=false] .on{display:none}
 #self[aria-pressed=false]{text-decoration:line-through}
 #race{grid-area:race;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 14px 2px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 #race b{color:var(--fg);font-size:15px}#race .who{display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -49,8 +49,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .switch[aria-checked=true]{color:var(--fg)}.switch[aria-checked=true] i{background:var(--brass)}
 .switch[aria-checked=true] i::after{transform:translateX(18px);background:var(--ink)}
 p{margin:0 0 8px}.mut{color:var(--mut)}
-.note{border-left:4px solid var(--tone);background:var(--panel);border-radius:4px 14px 14px 4px;padding:10px 12px;margin:0 0 10px}
-.note b.verdict{font:600 18px/1.25 var(--serif);color:var(--tone)}
+.note{background:linear-gradient(#33251b,#251a13);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 #ffffff12;padding:12px 14px;margin:0 0 10px}
+.note b.verdict{font:600 19px/1.25 var(--serif);color:var(--tone)}.note b.verdict::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:50%;background:var(--tone);box-shadow:inset -2px -2px 3px #0005}
 .note .row{display:flex;gap:8px;margin-top:8px}
 .why{margin-top:8px;color:var(--mut);font-size:15px}.note ul{margin:2px 0 0;padding-left:18px;color:var(--mut);font-size:15px}
 .t0{--tone:var(--good)}.t1{--tone:var(--near)}.t2{--tone:var(--bad)}.t3{--tone:var(--awful)}.t4{--tone:var(--mut)}
@@ -86,27 +86,37 @@ dialog .switch{width:100%;justify-content:space-between;font-size:16px;margin-bo
 .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}dialog .more .btn{margin:0;min-height:46px;font-size:15px}
 .group{border-radius:14px;background:var(--bg);padding:4px 14px;margin:0 0 12px}.group .switch{margin:0;padding:0;min-height:50px;border-top:1px solid var(--line);text-align:left}.group .switch:first-child{border:0}
 .group .lead{font-weight:600;color:var(--fg);padding:8px 0}.group .switch small{display:block;font-weight:400;color:var(--mut);font-size:13.5px;line-height:1.35}
+.pair{margin-top:10px}.pair button{min-height:44px}.pair button[aria-pressed=true]{color:#fff}.pair .best[aria-pressed=true]{background:#12743f}.pair .played[aria-pressed=true]{background:#2562ab}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0}.looks button{padding:0 0 8px;border-radius:12px;background:var(--panel);font-size:14px;color:var(--mut);overflow:hidden}.looks button[aria-pressed=true]{color:var(--fg);box-shadow:0 0 0 2px var(--brass)}.looks i{display:block;height:34px;margin-bottom:7px}
 .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;margin:4px 0 14px;text-align:center;font-size:13px;color:var(--mut)}.faces svg{width:34px}.faces i{display:block;margin:0 auto 6px;width:60%;border-radius:4px 4px 0 0;background:var(--brass)}
 #toast.calm{background:var(--raise);box-shadow:0 4px 18px #0008}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:420px;padding:12px 14px;border-radius:12px;background:#7c2a1e;text-align:center}
 @keyframes pulse{50%{opacity:.35}}.target{animation:pulse 1.2s ease-in-out infinite}
+@keyframes breathe{50%{stroke-opacity:.35}}.breathe{animation:breathe 2s ease-in-out infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}.flow{stroke-dasharray:32 12;animation:flow 1.1s linear infinite}
+.plate{cursor:pointer}.plate rect{transition:filter .15s}@media(hover:hover){.plate:hover rect{filter:brightness(1.14)}.btn:hover:not(:disabled),.small:hover:not(:disabled),.pick:hover:not(:disabled),.goto:hover:not(:disabled){filter:brightness(1.12)}}
+#rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}#rain i{position:absolute;top:-40px;width:calc(30px*var(--s));height:calc(30px*var(--s));border-radius:50%;box-shadow:inset 0 0 0 3px #0003,inset -3px -4px 6px #0006,0 4px 8px #0006;animation:fall 2.4s cubic-bezier(.4,.1,.8,.6) both}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
 @media(orientation:landscape) and (min-width:480px){
   #app{grid-template:"board head" auto "board race" auto "board panel" minmax(0,1fr) "board actions" auto/minmax(0,1fr) minmax(230px,min(370px,42vw));column-gap:6px}
-  #board{height:calc(100dvh - 20px);margin:10px}
+  #board,#wood{height:calc(100dvh - 20px);margin:10px}
   dialog{margin:auto;border-radius:22px}
 }
-@media not all and (orientation:landscape) and (min-width:480px){.reading #board{display:none}}
+@media not all and (orientation:landscape) and (min-width:480px){.reading #board,.reading #wood{display:none}}
 @media(orientation:landscape) and (max-width:740px){header{gap:6px;padding:6px}header h1{font-size:15px}.pill{padding:0 9px;min-width:40px}#race .who span{display:none}}
 @media(max-width:350px){header{gap:6px}header h1{font-size:16px}.pill{padding:0 10px}.btn{min-height:44px;padding:0 8px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <div id="app">
   <header>
     <button class="small square" id="menu" aria-label="Меню">☰</button>
     <h1 id="status" aria-live="polite">Довгі нарди</h1>
     <button class="pill" id="self" title="Автохід">Авто</button>
+    <button class="pill" id="sound" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l5 4V6l-5 4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cut" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
     <button class="pill" id="talk" aria-label="Коментарі до ходів" title="Коментарі до ходів"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/><path class="cut" d="M3 21 21 3"/></svg></button>
   </header>
+  <svg id="wood" aria-hidden="true"></svg>
   <svg id="board" role="img" aria-label="Дошка"></svg>
   <div id="race" hidden></div>
   <div id="panel"></div>
@@ -786,10 +796,10 @@ function toast(text, calm = false) {
 
 let broken = null;       // why the game cannot run in this browser at all
 let wish = null;         // a new game asked for while something was still going on
-async function send(data) {
+async function send(data, dragged = false) {
   if (busy) { if (data.action === "new") wish = data; return; }
   if (who === null) return askWho();
-  busy = true; clearTimeout(timer); $("toast").hidden = true;
+  busy = true; clearTimeout(timer); $("toast").hidden = true; hover = aim = null;
   if (data.action === "new") { V = R = null; clearTimeout(polling); }
   draw();
   let out;
@@ -801,12 +811,21 @@ async function send(data) {
     if (S || error.lost) timer = setTimeout(() => send({action: "state"}), 3000);      // the game must not stop here
     return;
   }
-  const answered = data.action === "answer" && out && out.last && out.last.player !== out.human && (!S || !S.last || S.last.n !== out.last.n);
-  const played = ["forced", "bear"].includes(data.action) && out && S && out.made.length > S.made.length && {before: S.board, moves: out.made.slice(S.made.length), player: out.player, roll: out.roll};
-  alone = !played || S.made.length ? "" : data.action === "bear" ? "Автовивід" : "Єдиний хід";
-  S = out; picked = typed = null; peek = false; shown = S && S.hints ? 0 : null;
-  if (answered && !V && !calm.matches) await replay(S.last);
-  if (played && !V && !calm.matches) await replay(played);
+  const old = S, fresh = (a, b) => a && b && a.made.length < b.made.length, live = !V;
+  const answered = data.action === "answer" && out && out.last && out.last.player !== out.human && (!old || !old.last || old.last.n !== out.last.n);
+  const played = ["forced", "bear", "move"].includes(data.action) && old && out && fresh(old, out) && {before: old.board, moves: out.made.slice(old.made.length), player: out.player, roll: out.roll};
+  alone = !played || data.action === "move" || old.made.length ? "" : data.action === "bear" ? "Автовивід" : "Єдиний хід";
+  S = out; picked = typed = null; peek = false; cmp = "best"; shown = S && S.hints ? 0 : null;
+  if (live && !document.hidden) try {      // whatever happens to the show, the game goes on
+    if (answered) { fly = {sides: S.last.before, player: S.last.player, roll: S.last.roll}; toss = true; drawTexts(); await throwDice(S.last.roll, S.last.player); }
+    if (data.action === "roll" && !data.dice && S.phase === "move") await throwDice(S.roll, S.player);
+    if (dragged) play(data.to === "off" ? "off" : "click");
+    else if (!calm.matches && (answered || played)) await replay(answered ? S.last : played, answered ? 300 : data.action === "move" ? 170 : 240);
+    else if (answered || played) play("click");
+    if (["undo", "back", "forward"].includes(data.action)) play("click");
+    if (S && old && S.phase === "over" && old.phase !== "over") { const won = S.result.winner === S.human; play(won ? "won" : "lost"); if (won) rain(); }
+  } catch (error) { console.error(error); }
+  fly = toss = null;
   busy = false;
   if (wish) return wished();
   draw(); next();
@@ -857,14 +876,74 @@ const room = () => H / 2 - EDGE - MID - 2 * RAD;
 const step = n => Math.min(2 * RAD - 2, room() / Math.max(n - 1, 1));
 const spot = (p, k, n) => p.top ? EDGE + RAD + k * step(n) : H - EDGE - RAD - k * step(n);
 const PIPS = {1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
-const die = (x, y, v, spent) => `<g opacity="${spent ? .3 : 1}"><rect x="${x-29}" y="${y-29}" width="58" height="58" rx="13" fill="#fbf3e2" stroke="#2b1a10" stroke-width="2"/>` + PIPS[v].map(([a,b]) => `<circle cx="${x+a*15}" cy="${y+b*15}" r="5.6" fill="#2b1a10"/>`).join("") + "</g>";
-const checker = (x, y, player, extra = "") => `<g ${extra}><circle cx="${x}" cy="${y}" r="${RAD}" fill="url(#c${player})" stroke="#2b1a10" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${RAD-8}" fill="none" stroke="${player ? "#5f1b15" : "#c9a566"}" stroke-width="1.6"/></g>`;
-const DEFS = `<defs><radialGradient id="c0" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fffaee"/><stop offset="1" stop-color="#dfbf85"/></radialGradient>
-<radialGradient id="c1" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#c0503f"/><stop offset="1" stop-color="#74211a"/></radialGradient>
-<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b173"/><stop offset=".5" stop-color="#cda163"/><stop offset="1" stop-color="#d6ae70"/></linearGradient></defs>`;
+// a die of the light side is ivory, of the red one garnet
+const die = (x, y, v, spent, player = 0, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})" opacity="${spent ? .32 : 1}"><use href="#d${player}"/>` +
+  PIPS[v].map(([a, b]) => `<circle cx="${a * 15}" cy="${b * 15}" r="5.8" fill="${player ? "#fbeed3" : "#2b1a10"}"/><circle cx="${a * 15}" cy="${b * 15 + .9}" r="5" fill="${player ? "#fffaf0" : "#4a3122"}"/>`).join("") + "</g>";
+const checker = (x, y, player, extra = "") => `<use href="#k${player}" x="${x}" y="${y}" ${extra}/>`;
+const stops = (...list) => list.map(([at, colour, alpha = 1]) => `<stop offset="${at}" stop-color="${colour}" stop-opacity="${alpha}"/>`).join("");
+const piece = (id, rim, face, dip, groove, shine) => `<radialGradient id="f${id}" cx=".36" cy=".28" r=".85">${stops(...face)}</radialGradient><radialGradient id="g${id}" cx=".62" cy=".7" r=".8">${stops(...dip)}</radialGradient>
+  <g id="k${id}"><circle cx="2" cy="5" r="28" fill="url(#shade)"/><circle r="25" fill="${rim}"/><circle r="23.6" fill="url(#f${id})"/><circle r="17" fill="none" stroke="${groove}" stroke-width="1.6"/><circle r="15.6" fill="url(#g${id})"/><circle r="8.5" fill="none" stroke="${groove}" stroke-width="1" opacity=".55"/><ellipse cx="-9" cy="-14" rx="9" ry="4.6" transform="rotate(-32 -9 -14)" fill="#fff" opacity="${shine}"/></g>`;
+$("defs").innerHTML = `<defs><radialGradient id="shade"><stop offset=".72" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
+  piece(0, "#8d6a3c", [[0, "#fffdf6"], [.55, "#f3e0b9"], [1, "#cfa867"]], [[0, "#fff6e0"], [1, "#dcbc82"]], "#a47c45", .75) +
+  piece(1, "#360a09", [[0, "#d9685a"], [.5, "#a5302a"], [1, "#651613"]], [[0, "#bb443a"], [1, "#7a1c18"]], "#4a0f0d", .38) +
+  [["0", "#fffdf5", "#e6d2a6", "#a88a58"], ["1", "#c8493d", "#7c1b17", "#3d0b0a"]].map(([id, a, b, edge]) => `<linearGradient id="q${id}" x1="0" y1="0" x2="1" y2="1">${stops([0, a], [1, b])}</linearGradient>
+  <g id="d${id}"><rect x="-29" y="-24" width="62" height="60" rx="16" fill="#000" opacity=".28"/><rect x="-29" y="-29" width="58" height="58" rx="14" fill="${edge}"/><rect x="-28" y="-29" width="56" height="55.5" rx="13" fill="url(#q${id})"/><path d="M-20 -25.5H18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="${id === "0" ? .9 : .35}"/></g>`).join("") + "</defs>";
 
+const BOARDS = {
+  walnut: {name: "Горіх", frame: ["#7a4b2b", "#3b2112"], field: ["#a87443", "#855429"], light: ["#f4e3bf", "#d8b67c"], dark: ["#5a2f19", "#351a0d"], brass: "#e4b661"},
+  emerald: {name: "Смарагд", frame: ["#6a4227", "#2f1a0f"], field: ["#2a6f59", "#184a3b"], light: ["#f1e2bd", "#cfae74"], dark: ["#0f3529", "#0a261d"], brass: "#e2ba6c"},
+  night: {name: "Ніч", frame: ["#3d3a4a", "#1b1922"], field: ["#35456b", "#212d49"], light: ["#dfd8c9", "#a99f8b"], dark: ["#18203a", "#101628"], brass: "#d9b36a"},
+};
+let look = BOARDS[saved("look")] ? saved("look") : "walnut", painted = "";
+// the wood does not change while one plays, so it is painted once and lies under the checkers
+function paintWood() {
+  const key = look + H + humanNow();
+  if (painted === key) return;
+  painted = key;
+  const c = BOARDS[look], mid = H / 2, tall = mid - EDGE - MID + 8, half = [12, 372];
+  const slope = (id, [a, b], dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops([0, a], [1, b])}</linearGradient>`;
+  let s = `<defs>${slope("wf", c.frame)}${slope("wl", c.field, 'x1="0" y1="0" x2="1" y2="1"')}${slope("pl", c.light)}${slope("pd", c.dark)}
+    <radialGradient id="lamp" cx=".5" cy=".42" r=".75">${stops([0, "#fff2cf", .2], [.6, "#fff2cf", 0], [1, "#000", .3])}</radialGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">${stops([0, "#000", .5], [1, "#000", 0])}</linearGradient>
+    <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .22" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .02  1.5 0 0 0 -.62"/></filter></defs>
+    <rect width="${W}" height="${H}" rx="18" fill="url(#wf)"/><rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="17" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>`;
+  for (const x of half) {
+    s += `<rect x="${x}" y="24" width="336" height="${H - 48}" rx="5" fill="url(#wl)"/>`;
+    // a carved star, as on the old boards
+    const star = [0, 45].map(a => `<rect x="-31" y="-31" width="62" height="62" transform="rotate(${a})"/>`).join("") + [44, 38, 15].map(r => `<circle r="${r}"/>`).join("") + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -15Q7 -26 0 -38Q-7 -26 0 -15" transform="rotate(${a})"/>`).join("");
+    s += `<g transform="translate(${x + 168} ${mid})" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2.4">${star}</g><g transform="translate(${x + 168} ${mid + 1.2})" fill="none" stroke="${c.brass}" stroke-opacity=".5" stroke-width="1.1">${star}</g>`;
+  }
+  for (let g = 0; g < 24; g++) {
+    const p = place(g), y = p.top ? 24 : H - 24, d = p.top ? 1 : -1, tip = y + d * tall;
+    s += `<path d="M${p.x - 26} ${y}Q${p.x - 7} ${y + d * tall * .52} ${p.x} ${tip}Q${p.x + 7} ${y + d * tall * .52} ${p.x + 26} ${y}Z" fill="url(#${g % 2 ? "pd" : "pl"})" stroke="${c.brass}" stroke-opacity=".55" stroke-width="1.2"/><circle cx="${p.x}" cy="${tip + d * 5}" r="2.6" fill="${c.brass}" opacity=".85"/>`;
+  }
+  s += `<rect width="${W}" height="${H}" rx="18" filter="url(#grain)" opacity=".55"/>`;
+  for (const x of half) s += `<rect x="${x}" y="24" width="336" height="16" fill="url(#deep)"/><rect x="${x}" y="24" width="336" height="${H - 48}" rx="5" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.5"/><rect x="${x - 3}" y="21" width="342" height="${H - 42}" rx="7" fill="none" stroke="${c.brass}" stroke-opacity=".7" stroke-width="1.3"/>`;
+  for (const y of [H * .2, H * .8]) s += `<rect x="352" y="${y - 24}" width="16" height="48" rx="4" fill="${c.brass}"/><rect x="352" y="${y - 24}" width="16" height="48" rx="4" fill="url(#deep)" opacity=".7"/>` + [-15, 0, 15].map(d => `<circle cx="360" cy="${y + d}" r="2.3" fill="#3a2513"/>`).join("");
+  s += `<rect width="${W}" height="${H}" rx="18" fill="url(#lamp)"/>`;
+  for (let g = 0; g < 24; g++) { const p = place(g); s += `<text x="${p.x}" y="${p.top ? 16.5 : H - 6}" text-anchor="middle" font-size="15.5" font-weight="600" fill="#f1dcb2" opacity=".85">${nameOf(g)}</text>`; }
+  $("wood").setAttribute("viewBox", `0 0 ${W} ${H}`); $("wood").innerHTML = s;
+}
+
+// -- moves in words and arrows ---------------------------------------------------
+// The steps of one checker belong together, equal ways are named once, and what has to come first comes first:
+// a way takes its place by its last step, so a checker is borne off only after the others are home.
+function ways(moves) {
+  const out = [];
+  moves.forEach(([from, to], i) => {
+    const same = from !== "off" && out.find(w => w.path[w.path.length - 1] === from);
+    if (same) { same.path.push(to); same.last = i; } else out.push({path: [from, to], last: i, times: 1});
+  });
+  out.sort((a, b) => a.last - b.last);
+  return out.filter((w, i) => { const twin = out.slice(0, i).find(o => o.path.join() === w.path.join()); if (twin) twin.times++; return !twin; });
+}
+const said = moves => ways(moves).map(w => w.path.map(p => p === "off" ? "зняти" : p).join("→") + (w.times > 1 ? `\u00a0×${w.times}` : "")).join(", ");
+const nice = text => text.includes("→") ? said(text.split(", ").map(m => m.split("→"))) : text;
+
+const INK = {best: "#12934c", played: "#2f7fe0", last: "#fbe7bd"};
+let cmp = "best";        // which of the two moves is shown on the board when they are compared
 function scene() {
-  // what is on the board: [sides by player, arrows]
+  // what is on the board: the sides by player, the dice, and one move drawn over them
   if (V) {
     const row = at === null ? null : V.turns[at];
     if (!row) {
@@ -874,109 +953,216 @@ function scene() {
       return {sides};
     }
     const sides = []; sides[row.player] = row.before[0]; sides[1 - row.player] = row.before[1];
-    return {sides, roll: row.roll, played: row.moves, better: row.loss >= .005 ? row.best_moves : null};
+    return {sides, roll: row.roll, player: row.player, ...compare(row)};
   }
   if (!S) return {sides: fresh()};
-  if (peek && S.comment) return {sides: S.comment.before, roll: S.comment.roll, played: S.comment.moves, better: S.comment.best_moves};
-  if (fly) return {sides: fly.sides, roll: fly.roll};
-  const theirs = S.last && S.last.player !== S.human && !picked && !S.made.length && shown === null;
-  return {sides: S.board, roll: S.roll || (S.last && S.last.roll), spent: S.roll ? S.used : S.last ? S.last.roll : [],
-          played: theirs ? S.last.moves : null, faint: S.phase === "move", better: S.hints && shown !== null ? S.hints[shown].moves : null, live: S.phase === "move" && !busy};
+  if (peek && S.comment) return {sides: S.comment.before, roll: S.comment.roll, player: S.human, ...compare(S.comment)};
+  if (fly) return {sides: fly.sides, roll: toss ? null : fly.roll, player: fly.player};
+  const from = picked || hover, theirs = S.last && S.last.player !== S.human && !from && !S.made.length && shown === null;
+  return {sides: S.board, roll: toss ? null : S.roll || (S.last && S.last.roll), spent: S.roll ? S.used : S.last ? S.last.roll : [], player: S.roll || !S.last ? S.player : S.last.player,
+          ...(S.hints && shown !== null && !from ? {move: S.hints[shown].moves, kind: "best"} : theirs ? {move: S.last.moves, kind: "last", mover: S.last.player} : {}), live: S.phase === "move" && !busy};
 }
+const compare = c => c.loss >= .005 && cmp === "best" ? {move: c.best_moves, kind: "best"} : {move: c.moves, kind: "played"};
 const fresh = () => [0, 1].map(() => [15, ...Array(23).fill(0)]);
 
-const plate = (point, x, text) => `<g data-point="${point}" style="cursor:pointer"><rect x="${x}" y="${H / 2 - 42}" width="280" height="84" rx="20" fill="#0b7a35" stroke="#fff" stroke-width="3"/><text x="${x + 140}" y="${H / 2 + 11}" text-anchor="middle" font-size="32" font-weight="700" fill="#fff" pointer-events="none">${text}</text></g>`;
+// a green plate on the board that can be tapped instead of the button below
+const plate = (point, x, text) => `<g data-point="${point}" class="plate"><rect x="${x}" y="${H / 2 - 42}" width="280" height="84" rx="22" fill="#0a5c2e"/><rect x="${x}" y="${H / 2 - 44}" width="280" height="82" rx="22" fill="#15924a" stroke="#c9f2d6" stroke-opacity=".7" stroke-width="2"/><text x="${x + 140}" y="${H / 2 + 8}" text-anchor="middle" font-size="32" font-weight="700" fill="#fff" pointer-events="none">${text}</text></g>`;
+
+let hover = null, aim = null, toss = null;
 
 function drawBoard() {
-  const {sides, roll, spent = [], played, faint, better, live} = scene(), mid = H / 2, svg = $("board");
+  paintWood();
+  const {sides, roll, spent = [], player = 0, move, kind, mover = player, live} = scene(), mid = H / 2, svg = $("board"), over = S && S.phase === "over" && !V && !peek && !fly;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.classList.toggle("live", !!live);
-  let s = DEFS + `<rect width="${W}" height="${H}" rx="14" fill="#5b3820"/><rect x="12" y="24" width="336" height="${H-48}" rx="4" fill="url(#wood)"/><rect x="372" y="24" width="336" height="${H-48}" rx="4" fill="url(#wood)"/>`;
-  const tall = H / 2 - EDGE - MID + 6;
-  for (let g = 0; g < 24; g++) {
-    const p = place(g), y = p.top ? 24 : H - 24, tip = p.top ? 24 + tall : H - 24 - tall;
-    s += `<path d="M${p.x-25} ${y}L${p.x+25} ${y}L${p.x} ${tip}Z" fill="${g % 2 ? "#7d4a28" : "#efddb5"}" opacity=".8"/>`;
-    s += `<text x="${p.x}" y="${p.top ? 18 : H - 6}" text-anchor="middle" font-size="18" font-weight="600" fill="#e8cfa4">${nameOf(g)}</text>`;
-  }
-  const count = Array(24).fill(0), owner = {};
-  sides.forEach((side, player) => side.forEach((n, pos) => {
-    if (!n) return;
-    const g = (pos + 12 * player) % 24, p = place(g);
-    count[g] = n; owner[g] = player;
-    for (let k = 0; k < n; k++) s += checker(p.x, spot(p, k, n), player);
-    if (n > 5) s += `<text x="${p.x}" y="${spot(p, n - 1, n) + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="${player ? "#fff" : "#3b2412"}">${n}</text>`;
+  let s = "";
+  const n = Array(24).fill(0);
+  sides.forEach((side, who) => side.forEach((k, pos) => {
+    if (!k) return;
+    const g = (pos + 12 * who) % 24, p = place(g);
+    n[g] = k;
+    for (let i = 0; i < k; i++) s += checker(p.x, spot(p, i, k), who);
+    if (k > 5) s += `<text x="${p.x}" y="${spot(p, k - 1, k) + 8}" text-anchor="middle" font-size="23" font-weight="800" fill="${who ? "#fff3df" : "#4a2f15"}">${k}</text>`;
   }));
   // borne off, and the dice
   const off = sides.map(a => 15 - a.reduce((x, y) => x + y, 0));
-  if (off[0] + off[1]) [0, 1].forEach(q => { const x = 78 + q * 120; s += checker(x, mid, q) + `<text x="${x+34}" y="${mid+9}" font-size="26" font-weight="700" fill="#2b1a10">${off[q]}</text>`; });
-  if (roll) {
-    const all = roll[0] === roll[1] ? Array(4).fill(roll[0]) : roll, left = [...spent];
-    all.forEach((v, i) => {
-      const used = spent.length && (roll[0] === roll[1] ? i < (spent === roll ? 4 : spent.length) : left.includes(v));
-      if (used && left.includes(v)) left.splice(left.indexOf(v), 1);
-      s += die(540 + (i - (all.length - 1) / 2) * 70, mid, v, used);
-    });
-  }
-  // arrows
-  const top = name => { const g = indexOf(name), p = place(g), n = count[g]; return {x: p.x, y: n ? spot(p, n - 1, n) : spot(p, 0, 1)}; };
-  const land = name => { if (name === "off") return {x: 180, y: mid}; const g = indexOf(name), p = place(g), n = count[g]; return {x: p.x, y: n ? spot(p, n, n + 1) : spot(p, 0, 1)}; };
-  const arrows = (moves, colour, dash, shift, opacity) => `<g opacity="${opacity}" pointer-events="none">` + moves.map(([from, to]) => {
-    const a = count[indexOf(from)] ? top(from) : land(from), b = land(to), mx = (a.x + b.x) / 2 + shift, my = (a.y + b.y) / 2 + (mid - (a.y + b.y) / 2) * .6 + shift;
-    const t = Math.atan2(b.y - my, b.x - mx), head = [2.6, -2.6].map(d => `${b.x + 20 * Math.cos(t + d)},${b.y + 20 * Math.sin(t + d)}`).join(" ");
-    const line = `M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`;
-    return `<path d="${line}" fill="none" stroke="#fff" stroke-width="10" opacity=".55"/><path d="${line}" fill="none" stroke="${colour}" stroke-width="6" ${dash}/><polygon points="${b.x},${b.y} ${head}" fill="${colour}" stroke="#fff" stroke-width="1.5"/>`;
-  }).join("") + "</g>";
-  if (played) s += arrows(played, "#1b5fc4", "", -8, faint ? .5 : 1);
-  if (better) s += arrows(better, "#0b7a35", 'stroke-dasharray="14 8"', 12, 1);
+  if (!over) {
+    if (off[0] + off[1]) [0, 1].forEach(q => { const x = 76 + q * 122; s += checker(x, mid, q) + `<text x="${x + 34}" y="${mid + 10}" font-size="28" font-weight="800" fill="#fff3d9" stroke="#2b170b" stroke-width="5" paint-order="stroke">${off[q]}</text>`; });
+    if (roll) {
+      const all = roll[0] === roll[1] ? Array(4).fill(roll[0]) : roll, left = [...spent];
+      all.forEach((v, i) => {
+        const used = spent.length && (roll[0] === roll[1] ? i < (spent === roll ? 4 : spent.length) : left.includes(v));
+        if (used && left.includes(v)) left.splice(left.indexOf(v), 1);
+        s += die(diceAt(i, all.length), mid, v, used, player, TILT[i]);
+      });
+    }
+  } else s += banner();
 
+  const from = live && (picked || hover), targets = from ? S.targets[from] || [] : [];
+  if (move && move.length && !over) s += route(ways(move), kind, mover, n, kind === "last");
   if (live) {
-    const targets = picked ? S.targets[picked] || [] : [];
-    for (const name of picked ? [picked] : Object.keys(S.targets)) {
-      const p = top(name);
-      s += `<circle cx="${p.x}" cy="${p.y}" r="${RAD+2}" fill="none" stroke="#1668d6" stroke-width="${picked ? 7 : 5}" pointer-events="none"/>`;
+    for (const name of from ? [from] : kind === "best" ? [] : Object.keys(S.targets)) {
+      const p = place(indexOf(name)), k = n[indexOf(name)];
+      s += `<circle cx="${p.x}" cy="${spot(p, k - 1, k)}" r="${RAD + 2}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${picked ? 8 : 6}" pointer-events="none"/><circle class="${from ? "" : "breathe"}" cx="${p.x}" cy="${spot(p, k - 1, k)}" r="${RAD + 2}" fill="none" stroke="#2f7fe0" stroke-width="${picked ? 5 : 3.5}" pointer-events="none"/>`;
     }
-    for (const name of targets) if (name !== "off") {
-      const p = land(name);
-      s += `<circle class="target" cx="${p.x}" cy="${p.y}" r="${RAD-1}" fill="#0b7a35" stroke="#fff" stroke-width="4" pointer-events="none"/>`;
+    for (const name of targets) if (name !== "off" && name !== aim) {
+      const p = place(indexOf(name)), k = n[indexOf(name)], y = spot(p, k, k + 1);
+      s += `<g pointer-events="none">${checker(p.x, y, S.player, 'opacity=".5"')}<circle class="target" cx="${p.x}" cy="${y}" r="${RAD + 1}" fill="none" stroke="#17a257" stroke-width="4.5"/></g>`;
     }
-    for (let g = 0; g < 24; g++) { const p = place(g); s += `<rect data-point="${nameOf(g)}" x="${p.x-COL/2}" y="${p.top ? 0 : mid + MID - 14}" width="${COL}" height="${mid - MID + 14}" fill="transparent"/>`; }
+    if (from && (aim || targets.length === 1)) s += route([{path: [from, aim || targets[0]], times: 1}], "best", S.player, n);
+    for (let g = 0; g < 24; g++) { const p = place(g), name = nameOf(g); s += `<rect data-point="${name}" x="${p.x - COL / 2}" y="${p.top ? 0 : mid + MID - 14}" width="${COL}" height="${mid - MID + 14}" fill="transparent" ${S.targets[name] || targets.includes(name) ? 'style="cursor:pointer"' : ""}/>`; }
     if (S.can_confirm && !(pilot && finish)) s += plate("done", 400, S.made.length ? "Готово" : "Пропустити");
-    if (targets.includes("off")) s += `<g data-point="off"><rect class="target" x="40" y="${mid-42}" width="280" height="84" rx="20" fill="#0b7a35"/><text x="180" y="${mid+10}" text-anchor="middle" font-size="30" font-weight="700" fill="#fff" pointer-events="none">Зняти</text></g>`;
+    if (targets.includes("off")) s += plate("off", 40, "Зняти");
   }
   if (!V && !busy && S && S.phase === "roll" && S.player === S.human && !S.manual && !(pilot && auto)) s += plate("roll", 400, "Кинути");
   if (fly && fly.x !== undefined) s += checker(fly.x, fly.y, fly.player, 'id="flying"');
   svg.innerHTML = s;
 }
+const TILT = [-5, 6, -3, 4], diceAt = (i, all) => 540 + (i - (all - 1) / 2) * 72;
+function banner() {
+  const won = S.result.winner === S.human, y = H / 2;
+  return `<g pointer-events="none"><rect x="12" y="${y - 52}" width="696" height="104" fill="#150c06" opacity=".82"/><path d="M12 ${y - 52}H708M12 ${y + 52}H708" stroke="#e4b661" stroke-width="2"/><text x="360" y="${y + (S.result.mars ? 6 : 17)}" text-anchor="middle" font-family="ui-serif,Georgia,serif" font-size="50" font-weight="700" fill="${won ? "#f3cd7d" : "#e9d9c0"}">${won ? "Перемога!" : "Поразка"}</text>${S.result.mars ? `<text x="360" y="${y + 36}" text-anchor="middle" font-size="22" fill="#e9d9c0">марс, два очки</text>` : ""}</g>`;
+}
 
-// the opponent's move, one checker after another
-async function replay(last) {
+// Every way is one line with one head: through a dot where the checker stops on, to the shade of where it will stand.
+// Several ways are numbered in the order they are played.  `done`: the move has been made and the checkers stand there already.
+function route(list, kind, player, n, done = false) {
+  const colour = INK[kind], thin = kind === "last", leave = {}, come = {}, mid = H / 2;
+  let lines = "", marks = "", shades = "";
+  list.forEach((w, order) => {
+    const pts = w.path.map((name, i) => {
+      if (name === "off") return {x: 198, y: mid, off: true};
+      const g = indexOf(name), p = place(g), k = n[g];
+      if (!i) { const down = leave[name] = (leave[name] ?? -1) + 1; return {x: p.x, y: done ? spot(p, k, k + 1) : spot(p, Math.max(k - 1 - down, 0), Math.max(k, 1)), top: p.top}; }
+      if (i < w.path.length - 1) return {x: p.x, y: spot(p, k, k + 1), top: p.top};
+      const up = come[name] = (come[name] ?? -1) + 1;
+      return {x: p.x, y: done ? spot(p, Math.max(k - 1 - up, 0), Math.max(k, 1)) : spot(p, k + up, k + up + 1), top: p.top};
+    });
+    let d = "", label;
+    pts.slice(1).forEach((b, i) => {
+      const a = pts[i], last = i === pts.length - 2;
+      // along one side the way bows to the middle of the board; across it leaves and lands upright
+      const lift = Math.min(96, 30 + Math.abs(b.x - a.x) * .24) * (a.top ? 1 : -1);
+      const bow = (a.top ? Math.max(a.y, b.y) : Math.min(a.y, b.y)) + lift, side = (b.x - a.x) * .18;
+      const c = b.off ? [[a.x, a.y + (mid - a.y) * .7], [b.x + (a.x > b.x ? 70 : -70), mid]] : a.top === b.top ? [[a.x + side, bow], [b.x - side, bow]] : [[a.x, a.y + (b.y - a.y) * .55], [b.x, b.y - (b.y - a.y) * .55]];
+      let [ex, ey] = [b.x, b.y];
+      if (last) {
+        const t = Math.atan2(b.y - c[1][1], b.x - c[1][0]), gap = done ? RAD - 6 : b.off ? 34 : RAD - 9, tip = [b.x - gap * Math.cos(t), b.y - gap * Math.sin(t)], size = thin ? 15 : 21;
+        [ex, ey] = [tip[0] - size * .7 * Math.cos(t), tip[1] - size * .7 * Math.sin(t)];
+        marks += `<polygon points="${tip} ${[2.62, -2.62].map(q => [tip[0] + size * Math.cos(t + q), tip[1] + size * Math.sin(t + q)]).join(" ")}" fill="${colour}" stroke="${thin ? "#2b170b" : "#fff"}" stroke-width="1.6" stroke-linejoin="round"/>`;
+      } else marks += `<circle cx="${b.x}" cy="${b.y}" r="${thin ? 5 : 7.5}" fill="#fff" stroke="${colour}" stroke-width="${thin ? 2 : 4}"/>`;
+      if (!i) { const t = Math.atan2(c[0][1] - a.y, c[0][0] - a.x); d = `M${a.x + (RAD - 2) * Math.cos(t)} ${a.y + (RAD - 2) * Math.sin(t)}`; }     // from the edge: the number on the checker stays readable
+      d += `C${c[0]} ${c[1]} ${ex} ${ey}`;
+      if (!i) label = [.125 * a.x + .375 * c[0][0] + .375 * c[1][0] + .125 * b.x, .125 * a.y + .375 * c[0][1] + .375 * c[1][1] + .125 * b.y];
+    });
+    const end = pts[pts.length - 1];
+    if (!done && !end.off) for (let i = w.times - 1; i > 0; i--) { const name = w.path[w.path.length - 1], up = come[name] = come[name] + 1, k = n[indexOf(name)]; shades += checker(end.x, spot(place(indexOf(name)), k + up, k + up + 1), player, 'opacity=".5"'); }
+    if (!done && !end.off) shades += checker(end.x, end.y, player, 'opacity=".62"') + `<circle cx="${end.x}" cy="${end.y}" r="${RAD + 1}" fill="none" stroke="${colour}" stroke-width="3" stroke-dasharray="6 5"/>`;
+    if (done && n[indexOf(w.path[0])] < 6) shades += `<circle cx="${pts[0].x}" cy="${pts[0].y}" r="${RAD - 4}" fill="none" stroke="${colour}" stroke-width="2.4" stroke-dasharray="5 6" opacity=".8"/>`;
+    lines += `<path d="${d}" fill="none" stroke="${thin ? "#2b170b" : "#fff"}" stroke-width="${thin ? 6.5 : 10}" stroke-linecap="round" opacity="${thin ? .55 : .85}"/><path class="${thin ? "" : "flow"}" d="${d}" fill="none" stroke="${colour}" stroke-width="${thin ? 3 : 5.5}" stroke-linecap="round"/>`;
+    const text = [list.length > 1 && !thin ? order + 1 : "", w.times > 1 ? "×" + w.times : ""].filter(Boolean).join(" ");
+    if (text) { const wide = 26 + (String(text).length - 1) * 10; marks += `<rect x="${label[0] - wide / 2}" y="${label[1] - 14}" width="${wide}" height="28" rx="14" fill="${thin ? "#2b170b" : colour}" stroke="#fff" stroke-width="2"/><text x="${label[0]}" y="${label[1] + 6.5}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${text}</text>`; }
+  });
+  return `<g pointer-events="none">${shades}${lines}${marks}</g>`;
+}
+
+// -- what moves ------------------------------------------------------------------
+const tween = (T, paint) => Promise.race([sleep(T + 150), new Promise(done => {   // a timer ends it as well: a page in the background gets no frames
+  const t0 = performance.now();
+  requestAnimationFrame(function frame(t) { const k = Math.min(1, Math.max(0, (t - t0) / T)); if (paint(k) === false) return done(); k < 1 ? requestAnimationFrame(frame) : done(); });
+})]);
+
+// the dice roll in from the side of the board
+async function throwDice(roll, player) {
+  play("dice");
+  if (calm.matches) { toss = null; return; }
+  const all = roll[0] === roll[1] ? [roll[0], roll[0]] : roll;
+  toss = true; drawBoard();
+  $("board").insertAdjacentHTML("beforeend", '<g id="toss"></g>');
+  let face = [], changed = -1;
+  await tween(430, k => {
+    const node = $("toss"); if (!node) return false;
+    const e = 1 - (1 - k) ** 3, beat = Math.floor(k * 7);
+    if (beat !== changed) { changed = beat; face = all.map(v => k > .78 ? v : 1 + Math.floor(6 * Math.random())); }
+    node.innerHTML = all.map((v, i) => { const x = diceAt(i, all.length); return die(x + (1 - e) * (190 - 60 * i), H / 2 + (1 - e) * (i ? 90 : -70) - Math.abs(Math.sin(k * Math.PI * 2.5)) * 26 * (1 - k), face[i], false, player, TILT[i] + (1 - e) * (i ? 520 : -430)); }).join("");
+  });
+  toss = null;
+}
+
+// a move, one checker after another
+async function replay(last, T = 300) {
   const sides = last.before.map(side => [...side]), me = last.player;
   fly = {sides, player: me, roll: last.roll};
   drawBoard(); drawTexts();
-  await sleep(250);
-  const where = (name, more) => { if (name === "off") return {x: 180, y: H / 2}; const g = indexOf(name), p = place(g), n = sides[me][(g + 12 * me) % 24] + more; return {x: p.x, y: spot(p, n - 1, n)}; };
+  if (T > 200) await sleep(120);
+  const where = (name, more) => { if (name === "off") return {x: 76 + me * 122, y: H / 2}; const g = indexOf(name), p = place(g), n = sides[me][(g + 12 * me) % 24] + more; return {x: p.x, y: spot(p, n - 1, n)}; };
   for (const [from, to] of last.moves) {
     const a = where(from, 0), i = (indexOf(from) + 12 * me) % 24;
     sides[me][i]--;
     const b = where(to, 1);
     Object.assign(fly, a); drawBoard();
-    const t0 = performance.now(), T = 330;
-    // a timer ends it as well: a page in the background gets no frames
-    await Promise.race([sleep(T + 150), new Promise(done => requestAnimationFrame(function frame(t) {
-      const k = Math.min(1, Math.max(0, (t - t0) / T)), e = k * k * (3 - 2 * k), lift = Math.sin(Math.PI * k) * 26;
-      const node = $("flying"); if (!fly || !node) return done();
+    await tween(T, k => {
+      const node = $("flying"); if (!fly || !node) return false;
+      const e = k * k * (3 - 2 * k), lift = Math.sin(Math.PI * k) * 30;
       node.setAttribute("transform", `translate(${(b.x - a.x) * e} ${(b.y - a.y) * e - lift})`);
-      k < 1 ? requestAnimationFrame(frame) : done();
-    }))]);
+    });
     if (to !== "off") sides[me][(indexOf(to) + 12 * me) % 24]++;
+    play(to === "off" ? "off" : "click");
     delete fly.x; drawBoard();
   }
   fly = null;
 }
 
-// tap a checker and then a place, or drag it there
+// checkers rain when the game is won
+function rain() {
+  if (calm.matches) return;
+  const box = el("div", {id: "rain"});
+  for (let i = 0; i < 46; i++) box.append(el("i", {className: "c" + i % 2, style: `left:${Math.random() * 100}%;animation-delay:${(Math.random() * 1.1).toFixed(2)}s;animation-duration:${(1.7 + Math.random() * 1.4).toFixed(2)}s;--s:${(.5 + Math.random() * .8).toFixed(2)}`}));
+  document.body.append(box); setTimeout(() => box.remove(), 4500);
+}
+
+// -- sound: made on the spot, there are no files -----------------------------------
+let sound = saved("sound") !== "0", ear = null, hiss = null;
+function hearing() {
+  if (!sound) return null;
+  try {
+    if (!ear) {
+      ear = new (window.AudioContext || window.webkitAudioContext)();
+      hiss = ear.createBuffer(1, ear.sampleRate / 4, ear.sampleRate);
+      const data = hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ear.state !== "running") ear.resume();
+    return ear;
+  } catch { return null; }
+}
+// a browser lets a page sound only after it has been touched
+for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, hearing, {capture: true, passive: true});
+function fade(at, loud, long) {
+  const g = ear.createGain();
+  g.gain.setValueAtTime(loud, at); g.gain.exponentialRampToValueAtTime(.0005, at + long);
+  g.connect(ear.destination); return g;
+}
+function knock(at, pitch, loud) {          // wood on wood: a short dull tone and a tick
+  const tone = ear.createOscillator(), tick = ear.createBufferSource(), band = ear.createBiquadFilter();
+  tone.frequency.setValueAtTime(pitch, at); tone.frequency.exponentialRampToValueAtTime(pitch * .55, at + .07);
+  tone.connect(fade(at, loud, .09)); tone.start(at); tone.stop(at + .1);
+  tick.buffer = hiss; band.type = "bandpass"; band.frequency.value = pitch * 5; band.Q.value = .9;
+  tick.connect(band); band.connect(fade(at, loud * .7, .035)); tick.start(at, Math.random() * .15, .05);
+}
+function bell(at, pitch, loud, long) { const tone = ear.createOscillator(); tone.type = "triangle"; tone.frequency.value = pitch; tone.connect(fade(at, loud, long)); tone.start(at); tone.stop(at + long); }
+function play(what) {
+  if (document.hidden || !hearing()) return;
+  const t = ear.currentTime + .01, any = (a, b) => a + Math.random() * (b - a);
+  if (what === "click") knock(t, any(300, 360), .34);
+  if (what === "off") { knock(t, 210, .3); knock(t + .08, 430, .2); }
+  if (what === "dice") { for (let i = 0; i < 7; i++) knock(t + i * .05 + any(0, .025), any(620, 1050), any(.08, .16)); knock(t + .4, 520, .22); knock(t + .45, 640, .16); }
+  if (what === "won") [523, 659, 784, 1047].forEach((f, i) => bell(t + i * .13, f, .16, i === 3 ? 1.1 : .5));
+  if (what === "lost") [392, 330, 262].forEach((f, i) => bell(t + i * .2, f, .12, .7));
+}
+
+// tap a checker and then a place, or drag it there; with a mouse it is enough to point to see where a checker may go
 let hand = null;
 const under = e => document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-point]")?.dataset.point;
-const go = (from, to) => send({action: "move", from, to});
+const go = (from, to, drag = false) => send({action: "move", from, to}, drag);
 $("board").onpointerdown = e => {
   if (!S || V || busy) return;
   if (peek) { peek = false; return draw(); }
@@ -986,28 +1172,38 @@ $("board").onpointerdown = e => {
   if (S.phase !== "move") return;
   const aimed = picked && (S.targets[picked] || []).includes(name);
   hand = {x: e.clientX, y: e.clientY, name, fresh: false, moved: false};
-  if (!aimed && name !== picked && S.targets[name]) { picked = name; shown = null; hand.fresh = true; draw(); }
+  if (!aimed && name !== picked && S.targets[name]) { picked = name; hover = aim = shown = null; hand.fresh = true; draw(); }
   $("board").setPointerCapture(e.pointerId);
 };
 $("board").onpointermove = e => {
-  if (!hand || !picked || hand.name !== picked) return;
+  if (!S || V || busy || peek || S.phase !== "move") return;
+  const name = under(e), reach = picked && (S.targets[picked] || []).includes(name) ? name : null;
+  if (!hand) {
+    if (e.pointerType !== "mouse") return;
+    const over = !picked && S.targets[name] ? name : null;
+    if (over !== hover || reach !== aim) { hover = over; aim = reach; drawBoard(); }
+    return;
+  }
+  if (!picked || hand.name !== picked) return;
   if (!hand.moved && Math.hypot(e.clientX - hand.x, e.clientY - hand.y) < 12) return;
   hand.moved = true;
+  if (reach !== aim) { aim = reach; drawBoard(); }
   const box = $("board").getBoundingClientRect(), k = Math.min(box.width / W, box.height / H);
   const x = (e.clientX - box.left - (box.width - W * k) / 2) / k, y = (e.clientY - box.top - (box.height - H * k) / 2) / k;
   $("held")?.remove();
-  $("board").insertAdjacentHTML("beforeend", checker(x, y - 20, S.player, 'id="held" pointer-events="none" opacity=".92"'));
+  $("board").insertAdjacentHTML("beforeend", checker(x, y - 20, S.player, 'id="held" pointer-events="none"'));
 };
+$("board").onpointerleave = () => { if (!hand && (hover || aim)) { hover = aim = null; drawBoard(); } };
 $("board").onpointerup = e => {
   if (!hand) return;
   const {fresh, moved} = hand, name = moved ? under(e) : hand.name, targets = picked ? S.targets[picked] || [] : [];
   hand = null; $("held")?.remove();
-  if (picked && targets.includes(name)) return go(picked, name);
-  if (moved) return;
+  if (picked && targets.includes(name)) return go(picked, name, moved);
+  if (moved) { if (aim) { aim = null; } return drawBoard(); }
   if (fresh) { if (targets.length === 1) go(picked, targets[0]); return; }
   if (picked) { picked = null; draw(); }
 };
-$("board").onpointercancel = () => { hand = null; $("held")?.remove(); };
+$("board").onpointercancel = () => { hand = aim = null; $("held")?.remove(); };
 
 // -- words under the board ------------------------------------------------------
 const tone = (loss, choices) => choices < 2 ? 4 : loss < .005 ? 0 : loss < .03 ? 1 : loss < .1 ? 2 : 3;
@@ -1017,8 +1213,8 @@ function note(c, ...kids) {
   const t = tone(c.loss, c.choices), off = t > 0 && t < 4;
   return el("div", {className: "note t" + t},
     el("b", {className: "verdict"}, c.auto ? "Автовивід" : t === 4 && !c.moves.length ? "Немає ходу" : VERDICT[t]), off ? el("span", {className: "loss"}, `  −${num(c.loss)} очка`) : null,
-    el("div", {}, `${c.who || "Ви"}: ${c.roll.join("-")}, ${c.text}`),
-    off ? el("div", {}, `Краще: ${c.best_text}. ${chances(c.win, c.best_win)}.`) : null,
+    el("div", {}, `${c.who || "Ви"}: ${c.roll.join("-")}, ${nice(c.text)}`),
+    off ? el("div", {}, `Краще: ${nice(c.best_text)}. ${chances(c.win, c.best_win)}.`) : null,
     kids,
     t > 1 && t < 4 && (c.why || []).length ? el("div", {className: "why"}, "Кращий хід лишає:", el("ul", {}, c.why.slice(0, 4).map(w => el("li", {}, w)))) : null);
 }
@@ -1027,7 +1223,7 @@ const btn = (label, act, main, on = true) => el("button", {className: "btn" + (m
 // opened as a file there is no program behind the page, so it can only lead to the real one
 const served = inside || location.protocol.startsWith("http"), REAL = "http://127.0.0.1:8766/";
 function drawLost() {
-  $("status").textContent = "Це лише файл сторінки"; $("menu").hidden = $("talk").hidden = $("self").hidden = true;
+  $("status").textContent = "Це лише файл сторінки"; $("menu").hidden = $("talk").hidden = $("self").hidden = $("sound").hidden = true;
   $("panel").replaceChildren(el("p", {}, "Гра працює за адресою ", el("a", {href: REAL, style: "color:var(--brass)"}, REAL)),
     el("p", {className: "mut"}, "Якщо вона не відкривається, тренажер не запущено. Команда для Термінала:"),
     el("p", {}, el("code", {}, "cd ~/backgammon && .venv/bin/python -m nardy.play --lan")));
@@ -1045,10 +1241,17 @@ function drawRace() {
   $("race").replaceChildren(side(me), talk ? odds : el("span", {style: "text-align:center"}, "лишилося пройти"), side(1 - me));
 }
 
+// two moves for one roll are looked at one after the other: together their arrows only tangle
+const pair = (mine, c) => el("div", {className: "seg pair"}, el("button", {className: "best", "aria-pressed": cmp === "best", onclick: () => { cmp = "best"; draw(); }}, "Як краще"),
+  el("button", {className: "played", "aria-pressed": cmp === "played", onclick: () => { cmp = "played"; draw(); }}, mine));
+async function playHint(hint) {
+  for (const [from, to] of hint.moves) { if (!S || S.phase !== "move" || S.can_confirm) return; await send({action: "move", from, to}); }
+}
+
 function drawTexts() {
   if (!served) return drawLost();
   const panel = $("panel"), actions = $("actions"), keep = panel.querySelector("details")?.open;
-  $("talk").hidden = $("self").hidden = !!V; $("talk").setAttribute("aria-pressed", talk); $("self").setAttribute("aria-pressed", pilot);
+  $("talk").hidden = $("self").hidden = !!V; $("sound").setAttribute("aria-pressed", sound); $("talk").setAttribute("aria-pressed", talk); $("self").setAttribute("aria-pressed", pilot);
   drawRace();
   if (V) return drawReview(panel, actions);
   if (broken) { panel.replaceChildren(el("p", {}, broken)); return actions.replaceChildren(btn("Спробувати ще раз", () => location.reload(), true)); }
@@ -1062,7 +1265,7 @@ function drawTexts() {
   if (fly) title = fly.player === S.human ? `${alone || "Єдиний хід"}: ${fly.roll.join("-")}` : `Суперник: ${fly.roll.join("-")}`;
   else if (S.phase === "over") {
     title = S.result.winner === S.human ? "Ви перемогли!" : "Ви програли";
-    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Звичайна перемога: одне очко."), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R), sameDice(S.folder && S.folder.split("/").pop()));
+    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Без марсу: одне очко."), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R), sameDice(S.folder && S.folder.split("/").pop()));
     keys.push(btn("Нова партія", openMenu), btn("Розбір партії", openReview, true));
   } else if (S.phase === "roll" && S.manual) {
     title = mine ? "Ваші кубики" : "Його кубики";
@@ -1074,20 +1277,24 @@ function drawTexts() {
     words.push(el("p", {className: "mut"}, typed === null ? "Торкніться двох значень, які випали." : `Перший: ${typed}. Тепер другий.`));
     if (typed !== null) words.push(el("button", {className: "small", onclick: () => { typed = null; draw(); }}, "Вписати знову"));
   } else if (S.phase === "roll") {
-    title = mine ? "Ваш хід" : "Ходить суперник…";
+    title = mine ? "Ваш хід" : "Суперник…";
     if (mine) keys.push(btn("Кинути кубики", "roll", true));
   } else {
     title = `${alone || "Ваш хід"}: ${S.roll.join("-")}`;
     const pass = S.can_confirm && !S.made.length;
     if (pass) { title = `Немає ходу: ${S.roll.join("-")}`; words.push(el("p", {}, "Ходити нема куди, хід переходить до суперника.")); }
-    else if (S.forced) { if (!S.made.length) title = `Єдиний хід: ${S.roll.join("-")}`; words.push(el("p", {}, `Інших варіантів немає: ${S.forced.map(m => m.join("→")).join(", ")}.`)); }
+    else if (S.forced) { if (!S.made.length) title = `Єдиний хід: ${S.roll.join("-")}`; words.push(el("p", {}, `Інших варіантів немає: ${said(S.forced)}.`)); }
     // with nothing moved yet, "back" means the turn before
     if (!pass) keys.push(btn("↶ Назад", S.can_undo ? "undo" : "back", false, S.can_undo || S.can_back), btn("Підказка", "hint", false, !S.can_confirm && !S.made.length));
-    if (!(pilot && finish) || pass) keys.push(btn(pass ? "Пропустити" : "Готово", "confirm", true, S.can_confirm));
+    if ((!(pilot && finish) || pass) && !S.hints) keys.push(btn(pass ? "Пропустити" : "Готово", "confirm", true, S.can_confirm));
     else if (S.home && pilot && bear && !S.can_confirm) { title = `Автовивід: ${S.roll.join("-")}`; words.push(el("p", {}, "Усі ваші фішки вдома, далі програма виводить їх за вас.")); }
     if (S.must_bear && !(S.home && pilot && bear)) words.push(el("p", {}, "Вивід обов’язковий: доступні лише ходи, що виводять якнайбільше фішок."));
-    if (S.hints) S.hints.forEach((h, i) => words.push(el("button", {className: "pick" + (i === shown ? " on" : ""), onclick: () => { shown = i; picked = null; draw(); }},
-      el("span", {}, `${i + 1}. ${h.text}`), el("span", {className: "mut"}, pct(h.win)))));
+    if (S.hints) {
+      words.push(el("p", {className: "mut"}, `Найкращі ходи та шанс виграти після них.${shown !== null && ways(S.hints[shown].moves).length > 1 ? " Цифри на стрілках — порядок." : ""}`));
+      S.hints.forEach((h, i) => words.push(el("button", {className: "pick" + (i === shown ? " on" : ""), "aria-pressed": i === shown, onclick: () => { shown = i; picked = null; draw(); }},
+        el("span", {}, el("b", {}, ["Найкращий: ", "Другий: ", "Третій: "][i]), nice(h.text)), el("span", {className: "mut"}, pct(h.win)))));
+      if (shown !== null && S.hints[shown].moves.length) keys.splice(1, 1, btn("Зіграти так", () => playHint(S.hints[shown]), true));
+    }
   }
   if (S.ahead && !fly) words.unshift(el("div", {className: "note t4"}, el("div", {}, `Відмотано ходів: ${S.ahead}. Зіграйте інакше, і партія піде новим шляхом.`), el("div", {className: "row"},
     el("button", {className: "small", disabled: busy, onclick: () => send({action: "forward", step: true})}, "Крок уперед"),
@@ -1097,15 +1304,15 @@ function drawTexts() {
   if (last && last.player !== S.human && !fly) words.push(el("p", {className: "mut"}, `Суперник: ${last.roll.join("-")}${last.moves.length ? "" : ", ходу не було"}.`));
   if (talk && S.comment && !S.hints) {
     const c = S.comment, row = [];
-    if (tone(c.loss, c.choices) % 4) row.push(el("button", {className: "small", onclick: () => { peek = !peek; picked = null; draw(); }}, peek ? "До гри" : "Показати"));
+    if (tone(c.loss, c.choices) % 4) row.push(el("button", {className: "small", onclick: () => { peek = !peek; cmp = "best"; picked = null; draw(); }}, peek ? "До гри" : "Показати"));
     if (S.can_back && c.choices > 1) row.push(el("button", {className: "small", disabled: busy, onclick: () => send({action: "back"})}, "Переграти"));
-    words.push(note(c, peek ? el("div", {className: "mut"}, "Синє — ваш хід, зелене — кращий.") : null, row.length ? el("div", {className: "row"}, row) : null));
+    words.push(note(c, peek ? pair("Як зіграли ви", c) : null, row.length ? el("div", {className: "row"}, row) : null));
   }
   if (S.history.length) words.push(el("details", {open: !!keep}, el("summary", {}, `Запис партії, ходів: ${S.history.length}`),
     el("p", {className: "mut", style: "font-size:14px"}, S.phase === "over" ? "Торкніться свого ходу зі стрілкою, щоб зіграти звідти інакше. Ця партія збережеться." : "Торкніться свого ходу зі стрілкою, щоб повернутися до нього."),
     el("div", {className: "log"}, [...S.history].reverse().map(h => {
-      const mine = h.player === S.human, line = [`${h.n}. ${mine ? "Ви" : "Суперник"} ${h.roll.join("-")}: ${h.text}`, talk && h.loss >= .03 ? el("span", {className: "loss t" + tone(h.loss, h.choices)}, `  −${num(h.loss)}`) : null];
-      return mine && h.choices > 1 ? el("button", {className: "goto", disabled: busy, "aria-label": `Повернутися до ходу ${h.n}: ${h.roll.join("-")}, ${h.text}`, onclick: () => playFrom(S.folder && S.folder.split("/").pop(), h.n, true)}, el("span", {}, ...line.filter(Boolean)), el("b", {}, "↶"))
+      const mine = h.player === S.human, line = [`${h.n}. ${mine ? "Ви" : "Суперник"} ${h.roll.join("-")}: ${nice(h.text)}`, talk && h.loss >= .03 ? el("span", {className: "loss t" + tone(h.loss, h.choices)}, `  −${num(h.loss)}`) : null];
+      return mine && h.choices > 1 ? el("button", {className: "goto", disabled: busy, "aria-label": `Повернутися до ходу ${h.n}: ${h.roll.join("-")}, ${nice(h.text)}`, onclick: () => playFrom(S.folder && S.folder.split("/").pop(), h.n, true)}, el("span", {}, ...line.filter(Boolean)), el("b", {}, "↶"))
         : el("div", {}, ...line);
     }))));
   $("status").textContent = title;
@@ -1151,14 +1358,14 @@ function progress(r) {
 }
 function openReview() { V = {...(R || {turns: [], human: S.human}), live: true}; at = null; clearTimeout(timer); watch(); $("panel").scrollTop = 0; draw(); }
 function closeReview() { V = null; at = null; $("panel").scrollTop = 0; clearTimeout(polling); draw(); next(); }
-function open(i) { at = i; $("panel").scrollTop = 0; draw(); }
+function open(i) { at = i; cmp = "best"; $("panel").scrollTop = 0; draw(); }
 
 function drawReview(panel, actions) {
   const me = V.human, costly = V.turns.map((r, i) => i).filter(i => V.turns[i].player === me && V.turns[i].loss >= .03);
   if (at !== null) {
     const r = V.turns[at], more = costly.find(i => i > at), who = r.player === me ? "Ви" : "Суперник";
     $("status").textContent = `Хід ${r.n} з ${V.turns.length}`;
-    panel.replaceChildren(note({...r, who}, null, r.player === me && r.choices > 1 && V.name ? el("div", {className: "row"}, el("button", {className: "small", disabled: busy, onclick: () => playFrom(V.name, r.n, V.live)}, "↶ Грати звідси")) : null), el("p", {className: "mut"}, r.loss >= .005 ? "Синє — як зіграно, зелене — як було б краще." : "Синє — як зіграно."));
+    panel.replaceChildren(note({...r, who}, r.loss >= .005 ? pair(r.player === me ? "Як зіграли ви" : "Як зіграно", r) : null, r.player === me && r.choices > 1 && V.name ? el("div", {className: "row"}, el("button", {className: "small", disabled: busy, onclick: () => playFrom(V.name, r.n, V.live)}, "↶ Грати звідси")) : null));
     return actions.replaceChildren(btn("‹", () => open(at - 1), false, at > 0), btn("›", () => open(at + 1), false, at < V.turns.length - 1),
       btn("Підсумок", () => open(null)), btn("Ще помилка", () => open(more), true, more !== undefined));
   }
@@ -1175,7 +1382,7 @@ function drawReview(panel, actions) {
       el("ul", {}, habits.map(([k, v]) => el("li", {}, `${k}: на ${num(Math.abs(v))} ${v > 0 ? "більше" : "менше"}`))));
     words.push(el("h2", {}, costly.length ? "Ваші помилки, від найдорожчої" : "Помилок не знайдено"));
     [...costly].sort((x, y) => V.turns[y].loss - V.turns[x].loss).forEach(i => { const r = V.turns[i];
-      words.push(el("button", {className: "pick t" + tone(r.loss, r.choices), onclick: () => open(i)}, el("span", {}, `Хід ${r.n}, ${r.roll.join("-")}: ${r.text}`), el("span", {className: "loss"}, "−" + num(r.loss)))); });
+      words.push(el("button", {className: "pick t" + tone(r.loss, r.choices), onclick: () => open(i)}, el("span", {}, `Хід ${r.n}, ${r.roll.join("-")}: ${nice(r.text)}`), el("span", {className: "loss"}, "−" + num(r.loss)))); });
   }
   words.push(sameDice(V.name));
   panel.replaceChildren(...words.filter(Boolean));
@@ -1283,7 +1490,9 @@ function drawMenu() {
       flip("Грати єдиний можливий хід", only, keep("only", v => only = v), {off: !pilot}),
       flip("Знімати фішки, коли всі вдома", bear, keep("bear", v => bear = v), {off: !pilot}),
       flip("Завершувати хід", finish, keep("finish", v => finish = v), {off: !pilot})),
-    el("div", {className: "group"}, flip("Коментарі й шанс виграти", talk, setTalk, {lead: true}))];
+    el("div", {className: "group"}, flip("Звук", sound, setSound, {lead: true}), flip("Коментарі й шанс виграти", talk, setTalk, {lead: true})),
+    el("div", {className: "field"}, el("span", {}, "Дошка"), el("div", {className: "looks"}, Object.entries(BOARDS).map(([key, b]) => el("button", {"aria-pressed": look === key, onclick: () => { look = key; saved("look", key); drawBoard(); drawMenu(); }},
+      el("i", {style: `background:linear-gradient(90deg,${b.frame[0]} 0 12%,${b.field[0]} 12% 34%,${b.light[0]} 34% 48%,${b.field[1]} 48% 62%,${b.dark[0]} 62% 76%,${b.field[0]} 76% 88%,${b.frame[1]} 88%)`}), b.name))))];
   $("sheet").replaceChildren(topOf("Меню"),
     el("div", {className: "seg tabs"}, [["new", "Нова партія"], ["settings", "Налаштування"]].map(([key, text]) => el("button", {"aria-pressed": tab === key, onclick: () => { tab = key; drawMenu(); $("sheet").scrollTop = 0; }}, text))),
     ...(tab === "new" ? fresh : settings),
@@ -1347,13 +1556,15 @@ function fit() {
   const wide = matchMedia("(orientation:landscape) and (min-width:480px)").matches;
   const w = wide ? innerWidth - Math.max(250, Math.min(390, .42 * innerWidth + 20)) : innerWidth, h = wide ? innerHeight - 20 : Math.min(innerHeight * .56, w * 1.25);
   H = Math.round(Math.max(600, Math.min(900, 720 * h / w)));
-  $("board").style.height = wide ? "" : Math.min(h, w * H / W) + "px";
+  $("board").style.height = $("wood").style.height = wide ? "" : Math.min(h, w * H / W) + "px";
 }
 function draw() { $("app").classList.toggle("reading", !!V && at === null); drawBoard(); drawTexts(); }
 $("menu").onclick = openMenu;
 const setTalk = on => { talk = on; saved("talk", on ? "1" : "0"); peek = false; draw(); };
 const setPilot = on => { pilot = on; saved("self", on ? "1" : "0"); clearTimeout(timer); draw(); if (!busy) next(); };
 $("talk").onclick = () => { setTalk(!talk); toast(talk ? "Коментарі ввімкнено" : "Коментарі вимкнено", true); };
+const setSound = on => { sound = on; saved("sound", on ? "1" : "0"); if (on) play("click"); draw(); };
+$("sound").onclick = () => { setSound(!sound); toast(sound ? "Звук увімкнено" : "Звук вимкнено", true); };
 $("self").onclick = () => { setPilot(!pilot); toast(pilot ? "Автохід увімкнено" : "Автохід вимкнено: кидаєте, ходите й завершуєте хід самі", true); };
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };
 // on a computer the arrows go back and forward, in the game and in the review
