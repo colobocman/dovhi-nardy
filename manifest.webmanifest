@@ -1,0 +1,15 @@
+{
+  "name": "Довгі нарди",
+  "short_name": "Нарди",
+  "description": "Довгі нарди проти сильної програми, з коментарями, розбором і вправами.",
+  "lang": "uk",
+  "id": "/dovhi-nardy/",
+  "display": "standalone",
+  "background_color": "#1b130e",
+  "theme_color": "#1b130e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
