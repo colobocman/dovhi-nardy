@@ -551,7 +551,8 @@ class Table {
     if (this.game && this.game.phase !== "over") this.game.note("open");
   }
   claim() { if (this.me) for (const [name, entry] of Object.entries(this.store.all)) if (!entry.by) this.store.put(name, {...entry, by: this.me}); }
-  mine(name) { const {by} = this.store.all[name]; return !by || by === this.me; }
+  // nobody has a name in a game without the common record: then all are one's own, also those played while there were names
+  mine(name) { const {by} = this.store.all[name]; return this.me === null || !by || by === this.me; }
   names() { return Object.keys(this.store.all).filter(name => this.mine(name)).sort().reverse(); }
   entry(name) { return Object.hasOwn(this.store.all, name) && this.mine(name) ? this.store.all[name] : refuse("такої партії немає"); }
   // -- for the common record of all players (store/): the games it has not heard of yet, or not to the end
@@ -572,7 +573,7 @@ class Table {
   save() {
     const {game} = this;
     if (!game.turns.length && !this.store.all[game.name]) return;       // begun, but nothing has happened yet
-    this.store.put(game.name, {...this.store.all[game.name], by: this.me, game: game.plain()});
+    this.store.put(game.name, {by: this.me, ...this.store.all[game.name], game: game.plain()});
     this.names().slice(KEEP).forEach(name => this.store.drop(name));
   }
   archive() {
