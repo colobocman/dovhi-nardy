@@ -9,30 +9,32 @@
 <meta name="theme-color" content="#1b130e">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='12' cy='13' r='9' fill='%23efd9ab'/><circle cx='20' cy='19' r='9' fill='%238e2f27'/></svg>">
 <title>Довгі нарди</title>
-<meta name="description" content="Довгі нарди проти сильної програми: коментар до кожного ходу й розбір партії. Без реєстрації.">
+<meta name="description" content="Довгі нарди проти сильної програми: коментар до кожного ходу й розбір партії.">
 <style>
 :root{--bg:#1b130e;--panel:#271c15;--raise:#35271d;--line:#4a3728;--fg:#f6ecdc;--mut:#c2ae95;--brass:#e0ab4a;--ink:#20150c;
   --good:#93c47d;--near:#d9cf8a;--bad:#f0a04b;--awful:#f2725c;--serif:ui-serif,"New York",Georgia,serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;color:var(--fg);font:16px/1.42 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;
   background:radial-gradient(90% 55% at 50% 12%,#5a3a1f99 0,#0000 70%),radial-gradient(140% 90% at 50% 0,#33221599 0,#0000 70%),linear-gradient(#1f150e,#120b07) fixed var(--bg)}
 #app{height:100dvh;display:grid;grid-template:"head" auto "board" auto "race" auto "panel" minmax(0,1fr) "actions" auto/minmax(0,1fr);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{grid-area:head;display:flex;align-items:center;gap:6px;padding:6px 8px}
-header h1{flex:1;margin:0;font:600 19px/1.2 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{flex:1;min-width:0;margin:0;font:600 19px/1.15 var(--serif);font-variant-numeric:lining-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
 #board,#wood{grid-area:board;display:block;width:100%;user-select:none;-webkit-user-select:none}#board{position:relative;touch-action:manipulation}#wood{will-change:transform;border-radius:10px;filter:drop-shadow(0 8px 18px #000a)}
 #board.live{touch-action:none}
 #panel{grid-area:panel;overflow:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
 #actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 12px;background:linear-gradient(#0000,var(--bg) 14px)}
 button,select,input{font:inherit;color:inherit;border:0;cursor:pointer}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 input{width:100%;min-height:50px;padding:0 14px;border-radius:12px;background:var(--bg);font-size:17px}
 button:disabled{opacity:.38;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .btn{flex:1 1 0;min-height:50px;padding:0 12px;border-radius:14px;background:linear-gradient(#423126,#32241a);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #0007;font-weight:600;white-space:nowrap}
 .btn.main{flex-grow:1.7;background:linear-gradient(#ecc069,var(--brass));color:var(--ink);box-shadow:inset 0 1px 0 #fff8,0 2px 0 #9a6f24,0 6px 18px #e0ab4a2e}
 .btn.main:active{transform:translateY(2px);box-shadow:none}
+.btn.arrow{flex:0 0 46px;padding:0}
 .small{min-height:44px;padding:0 12px;border-radius:12px;background:var(--raise);font-size:15px;font-weight:600}
 .square{width:44px;padding:0;font-size:20px;line-height:1}
 .pill{flex:none;min-width:44px;height:44px;padding:0 11px;border-radius:22px;background:none;color:var(--mut);font-size:15px;font-weight:600;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -64,6 +66,7 @@ summary{cursor:pointer;color:var(--mut);padding:10px 0;min-height:44px}
 table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
 th:first-child,td:first-child{text-align:left;color:var(--mut)}th{color:var(--mut);font-size:14px}td{font-weight:600}td:first-child{font-weight:400}
+.people td:first-child{color:var(--fg);overflow-wrap:anywhere}.people .on td{color:var(--brass)}.people th{font-size:13px}
 h2{font:600 18px/1.3 var(--serif);margin:16px 0 8px}
 .bar{height:6px;border-radius:3px;background:var(--raise);overflow:hidden;margin:0 0 12px}.bar i{display:block;height:100%;background:var(--brass);transition:width .4s}
 .chart{width:100%;height:120px;display:block;cursor:pointer;margin-bottom:4px}
@@ -98,13 +101,20 @@ dialog .switch{width:100%;justify-content:space-between;font-size:16px;margin-bo
 #rain{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}#rain i{position:absolute;top:-40px;width:calc(30px*var(--s));height:calc(30px*var(--s));border-radius:50%;box-shadow:inset 0 0 0 3px #0003,inset -3px -4px 6px #0006,0 4px 8px #0006;animation:fall 2.4s cubic-bezier(.4,.1,.8,.6) both}
 @keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
 @media(orientation:landscape) and (min-width:480px){
-  #app{grid-template:"board head" auto "board race" auto "board panel" minmax(0,1fr) "board actions" auto/minmax(0,1fr) minmax(230px,min(370px,42vw));column-gap:6px}
-  #board,#wood{height:calc(100dvh - 20px);margin:10px}
+  #app{grid-template:"board head" auto "board race" auto "board panel" minmax(0,1fr) "board actions" auto/minmax(0,1fr) var(--side,minmax(230px,min(370px,42vw)));column-gap:6px}
+  #board,#wood{width:calc(100% - 20px);margin:10px}
   dialog{margin:auto;border-radius:22px}
 }
 @media not all and (orientation:landscape) and (min-width:480px){.reading #board,.reading #wood{display:none}}
-@media(orientation:landscape) and (max-width:740px){header{gap:6px;padding:6px}header h1{font-size:15px}.pill{padding:0 9px;min-width:40px}#race .who span{display:none}}
-@media(max-width:350px){header{gap:6px}header h1{font-size:16px}.pill{padding:0 10px}.btn{min-height:44px;padding:0 8px;font-size:15px}}
+@media(orientation:landscape) and (max-width:740px){header{gap:4px;padding:6px 4px}header h1{font-size:14px}.pill{padding:0 8px;min-width:40px}#race .who span{display:none}}
+/* a phone lying on its side: little height, so the menu goes into two columns and the buttons into one row */
+@media(orientation:landscape) and (max-height:480px){
+  dialog{width:min(680px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:12px 16px}
+  .top{margin-bottom:6px}.tabs{margin-bottom:8px}.tabs button{min-height:42px}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.pairs .field{margin-bottom:8px}
+  .btn{padding:0 8px;font-size:15px}#actions{padding:8px 10px 10px}
+}
+@media(orientation:landscape) and (max-width:740px) and (max-height:480px){.btn{padding:0 4px;font-size:14px}#actions{gap:6px}}
+@media(max-width:350px){header{gap:6px}header h1{font-size:16px}.pill{padding:0 10px}.btn{min-height:44px;padding:0 4px;font-size:15px}.btn.arrow{flex-basis:44px}#actions{gap:6px;padding:8px 8px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
@@ -319,11 +329,14 @@ class Game {
     Object.defineProperty(this, "net", {value: net});
     Object.assign(this, {human, level, manual, sides: [START, START], player: first ?? Math.floor(2 * Math.random()),
       phase: "roll", dice: null, moved: [], history: [], turns: [], last: null, result: null, comment: null,
-      ahead: null, queue: [], origin: null, auto: false, win: .5, name: null});
+      ahead: null, queue: [], origin: null, auto: false, win: .5, name: null, began: Date.now(), log: []});
+    this.note("new");
   }
+  // the chronicle: [seconds since the beginning, what, ...]; it keeps what was taken back too
+  note(...what) { if (this.log && this.log.length < 4000) this.log.push([Math.round((Date.now() - this.began) / 1000), ...what]); }
   // `moved` holds the steps {p, die, node} of the turn under way: they are not kept when the page is closed
   plain() { return JSON.parse(JSON.stringify({...this, moved: [], auto: false})); }
-  static from(net, plain) { return Object.assign(new Game(net), plain); }
+  static from(net, plain) { return Object.assign(new Game(net), {began: null, log: null}, plain); }      // games from before 25.12.2026 have no chronicle
 
   need(phase) { if (this.phase !== phase) refuse("зараз цього зробити не можна"); }
   pair() { return [this.sides[this.player], this.sides[1 - this.player]]; }
@@ -461,6 +474,7 @@ class Game {
     this.history.push({...entry, choices: options.length, win: round(this.win)});
     this.last = {...entry, moves, before};
     this.turns.push({player, roll: this.dice, end: this.sides, auto: this.auto});
+    this.note("turn", entry.n, player, this.dice.join(""), text, loss, sum(chosen) ? round(this.win) : player === this.human ? 1 : 0, +this.auto);
     this.moved = []; this.auto = false; this.dice = null;
     if (sum(chosen)) return Object.assign(this, {player: 1 - player, phase: "roll"});
     this.result = {winner: player, mars: sum(this.sides[1 - player]) === 15};
@@ -520,21 +534,45 @@ class Review {
   }
 }
 
+// whether the review is finished and of the game as it is now: a game may be reviewed half-way and then played on, or taken back
+const fits = ({game, review}) => !!review && review.done && review.turns.length === game.turns.length
+  && review.turns.every((r, i) => r.player === game.turns[i].player && same(r.chosen, game.turns[i].end[r.player]));
+
 // -- all the games of this browser ------------------------------------------------------
 // store: {all: {name: {game, review}}, put(name, entry), drop(name)}; playOut(side, opp) → a promise of its value
 class Table {
-  constructor(net, store, playOut) {
-    Object.assign(this, {net, store, playOut, studied: null});
-    const [latest] = this.names(), {game, review} = latest ? store.all[latest] : {};
+  // `me` is the name of who plays: each has their own games, those without a name go to the first who signs
+  constructor(net, store, playOut, me = null) {
+    Object.assign(this, {net, store, playOut, me, studied: null});
+    this.claim();
+    const [latest] = this.names(), {game} = latest ? store.all[latest] : {};
     // a finished game stays on the board until its review is done
-    this.game = game && (game.phase !== "over" || !(review && review.done)) ? Game.from(net, game) : null;
+    this.game = game && (game.phase !== "over" || !fits(store.all[latest])) ? Game.from(net, game) : null;
+    if (this.game && this.game.phase !== "over") this.game.note("open");
   }
-  names() { return Object.keys(this.store.all).sort().reverse(); }
-  entry(name) { return Object.hasOwn(this.store.all, name) ? this.store.all[name] : refuse("такої партії немає"); }
+  claim() { if (this.me) for (const [name, entry] of Object.entries(this.store.all)) if (!entry.by) this.store.put(name, {...entry, by: this.me}); }
+  mine(name) { const {by} = this.store.all[name]; return !by || by === this.me; }
+  names() { return Object.keys(this.store.all).filter(name => this.mine(name)).sort().reverse(); }
+  entry(name) { return Object.hasOwn(this.store.all, name) && this.mine(name) ? this.store.all[name] : refuse("такої партії немає"); }
+  // -- for the common record of all players (store/): the games it has not heard of yet, or not to the end
+  stamp(entry) { const {game} = entry; return [game.turns.length, game.log ? game.log.length : 0, game.phase, fits(entry) ? 1 : 0].join(); }
+  // `who`: whose games; everybody's of this browser may be asked for, `by` tells them apart
+  outbox(who = [this.me]) {
+    const {all} = this.store, waits = e => e.by && who.includes(e.by) && e.game.turns.length && e.sent !== this.stamp(e);
+    return Object.keys(all).filter(name => waits(all[name])).sort().reverse().slice(0, 5).map(name => {
+      const {game, review, by} = all[name], me = fits(all[name]) && review.summary[game.human];
+      const hex = sides => sides.flat().map(n => n.toString(16)).join("");
+      return {name, by, stamp: this.stamp(all[name]), record: {v: 1, name, began: game.began, human: game.human, level: game.level, manual: !!game.manual, origin: game.origin,
+        turns: game.turns.map(t => [t.player, ...t.roll, hex(t.end), +!!t.auto]), log: game.log,
+        review: me ? {decisions: me.decisions, lost: me.lost, luck: me.luck, theirs: review.summary[1 - game.human].luck, mistakes: me.mistakes, blunders: me.blunders,
+          slips: review.turns.filter(r => r.player === game.human && r.choices > 1 && r.loss >= SMALL).map(r => [r.n, r.loss, r.text, r.best_text])} : null}};
+    });
+  }
+  sent(name, stamp) { if (Object.hasOwn(this.store.all, name)) this.store.put(name, {...this.store.all[name], sent: stamp}); return {}; }
   save() {
     const {game} = this;
     if (!game.turns.length && !this.store.all[game.name]) return;       // begun, but nothing has happened yet
-    this.store.put(game.name, {...this.store.all[game.name], game: game.plain()});
+    this.store.put(game.name, {...this.store.all[game.name], by: this.me, game: game.plain()});
     this.names().slice(KEEP).forEach(name => this.store.drop(name));
   }
   archive() {
@@ -549,7 +587,7 @@ class Table {
   }
   dice() {                 // the throws of all games on record, without those that repeat a game or were typed in
     const out = {games: 0, faces: [0, 0, 0, 0, 0, 0], streak: 0, me: {rolls: 0, doubles: 0, pips: 0}, program: {rolls: 0, doubles: 0, pips: 0}};
-    for (const {game} of Object.values(this.store.all)) {
+    for (const {game} of this.names().map(name => this.store.all[name])) {
       if (!game.turns.length || game.origin || game.manual) continue;
       out.games++;
       let run = 0;
@@ -570,7 +608,8 @@ class Table {
       if (!old.turns.length) refuse("у тій партії ще не було ходів");
       const first = old.turns[0].player;
       if (data.at !== undefined) {         // from that turn of the old game, which itself is kept
-        game = Game.from(this.net, {...JSON.parse(JSON.stringify(old)), queue: [], ahead: null});
+        game = Game.from(this.net, {...JSON.parse(JSON.stringify(old)), queue: [], ahead: null, began: Date.now(), log: []});
+        game.note("new");
         game.rewind(data.at);
         game.origin = {name: data.again, swapped: false, at: data.at};
       } else {
@@ -586,7 +625,7 @@ class Table {
   nextName() {
     const write = ms => { const t = new Date(ms).toISOString(); return t.slice(0, 10) + "-" + t.slice(11, 19).replaceAll(":", ""); };
     const name = write(Date.now() - 6e4 * new Date().getTimezoneOffset());
-    const last = [this.names()[0], this.game && this.game.name].filter(Boolean).sort().pop();
+    const last = [Object.keys(this.store.all).sort().pop(), this.game && this.game.name].filter(Boolean).sort().pop();
     return !last || name > last ? name : write(Date.parse(last.replace(/-(\d\d)(\d\d)(\d\d)$/, "T$1:$2:$3Z")) + 1000);
   }
   study(game) {
@@ -596,7 +635,7 @@ class Table {
   async catchUp() {
     for (const name of this.names().slice(0, 10)) {
       const {game, review} = this.store.all[name];
-      if (this.game && this.game.name === name || !game.turns.length || (review ? review.done : game.phase !== "over")) continue;
+      if (this.game && this.game.name === name || !game.turns.length || (game.phase === "over" ? fits(this.store.all[name]) : !review || review.done)) continue;
       await this.study(Game.from(this.net, game)).finished;
     }
   }
@@ -613,19 +652,25 @@ class Table {
   act(data) {
     const {action} = data;
     let hints = null;
+    if (action === "me") { this.me = data.name; this.claim(); return {}; }
+    if (action === "outbox") return this.outbox(data.who);
+    if (action === "sent") return this.sent(data.name, data.stamp);
     if (action === "dice") return this.dice();
     if (action === "new") this.start(data);
     else if (action === "archive") return data.name ? {review: {...this.entry(data.name).review, origin: this.was(this.entry(data.name).game.origin)}} : {games: this.archive()};
     else if (!this.game) return null;
     else if (action === "review") return {review: this.review()};
-    else if (action === "roll") this.game.roll(data.dice);
+    else if (action === "roll") { const own = this.game.player === this.game.human; this.game.roll(data.dice); if (own) this.game.note("roll", this.game.turns.length + 1); }
     else if (action === "move") this.game.move(data.from, data.to);
-    else if (action === "hint") hints = this.game.hint();
-    else if (action === "back") this.game.back(data.n);
-    else if (action === "forward") this.game.forward(!!data.step);
+    else if (action === "hint") { hints = this.game.hint(); this.game.note("hint", this.game.turns.length + 1); }
+    else if (["back", "forward"].includes(action)) {
+      const from = this.game.turns.length + 1;
+      if (action === "back") this.game.back(data.n); else this.game.forward(!!data.step);
+      this.game.note(action, this.game.turns.length + 1, from);
+    }
     else if (["undo", "forced", "bear", "confirm", "answer"].includes(action)) this.game[action]();
     else if (action !== "state") refuse("невідома дія");
-    if (["new", "roll", "confirm", "back", "forward", "answer"].includes(action)) this.save();
+    if (["new", "roll", "hint", "confirm", "back", "forward", "answer"].includes(action)) this.save();
     return {...this.game.state(), hints};
   }
 }
@@ -693,7 +738,7 @@ onmessage = async ({data}) => {
     engine = makeEngine(data.module, data.weights);
     if (data.start === "table") {
       await alone();
-      table = new Table(engine, await keeper(), playOut);
+      table = new Table(engine, await keeper(), playOut, data.me);
       setTimeout(() => table.catchUp(), 3000);
     }
     return postMessage({ready: true});
@@ -730,7 +775,7 @@ const program = (() => {
       const worker = new Worker(code), wrong = () => fail(Error("Гра не запустилася. Закрийте зайві вкладки й оновіть сторінку."));
       worker.onerror = wrong;
       worker.onmessage = ({data}) => data.ready ? done(worker) : data.failed ? wrong() : listen(data, worker);
-      worker.postMessage({start, module, weights});
+      worker.postMessage({start, module, weights, me: people.me()?.name});
     });
     table = await begin("table", (data, worker) => {
       if (data.gone) return elsewhere();
@@ -748,6 +793,160 @@ const program = (() => {
   })();
   ready.catch(error => { error.fatal = true; });
   return async ask => { await ready; return new Promise((done, fail) => { asked.set(++n, [done, fail]); table.postMessage({n, ask}); }); };
+})();
+// Who plays, and the common record of all games (store/).  Each player has a secret key, made here and kept in this browser:
+// it goes to the store with every game, and only its owner can play under that name.  Without a store the game is as before.
+const people = (() => {
+  const STORE = "", on = STORE.startsWith("http"), memory = {};
+  const keep = (key, value) => {
+    if (value !== undefined) memory[key] = value;
+    try { if (value === undefined) return JSON.parse(localStorage.getItem("nardy." + key)) ?? memory[key]; localStorage.setItem("nardy." + key, JSON.stringify(value)); } catch { return memory[key]; }
+  };
+  const here = () => keep("players") || [], me = () => on && here().find(p => p.name === keep("me")) || null;
+  let guest = false;                       // the store could not be reached: plays without a name for now
+  const fresh = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+
+  async function ask(method, path, {key = me()?.key, body} = {}) {
+    let reply;
+    const text = body && JSON.stringify(body);
+    try {
+      reply = await fetch(STORE + path, {method, body: text, headers: {Authorization: "Bearer " + key, ...(text && {"Content-Type": "application/json"})},
+        keepalive: !!text && document.hidden && new Blob([text]).size < 6e4});
+    } catch { throw Object.assign(Error("Немає зв’язку зі списком гравців. Перевірте інтернет."), {status: 0}); }
+    const out = await reply.json().catch(() => ({}));
+    if (!reply.ok) throw Object.assign(Error(out.error || "Список гравців зараз не працює."), {status: reply.status});
+    return out;
+  }
+  const enter = (name, key) => { keep("players", [...here().filter(p => p.name !== name), {name, key}]); keep("me", name); };
+
+  // -- signing -------------------------------------------------------------------------
+  function sign() {
+    const wrong = el("p", {role: "alert"}), field = el("input", {maxLength: 20, placeholder: "Ваше ім’я", "aria-label": "Ваше ім’я", autocomplete: "off"});
+    const go = el("button", {className: "btn main"}, "Грати"), later = el("div");
+    const join = async e => {
+      e.preventDefault();
+      const name = field.value.trim().replace(/\s+/g, " ");
+      if (!name || go.disabled) return;
+      go.disabled = true; wrong.textContent = "";
+      // the key is remembered first: if the answer gets lost, asking again must not find the name taken by ourselves
+      const tried = keep("trying"), key = tried && tried.name === name ? tried.key : fresh();
+      keep("trying", {name, key});
+      try {
+        const out = await ask("POST", "/join", {key, body: {name}}), first = !me();
+        enter(out.name, key); keep("trying", null);
+        if (!first || guest) return location.reload();
+        await program({action: "me", name: out.name});
+        who = ""; $("sheet").close(); send({action: "state"});
+      } catch (error) {
+        go.disabled = false; wrong.textContent = error.message;
+        if (!me() && ![400, 409].includes(error.status)) later.replaceChildren(el("button", {type: "button", className: "btn", onclick: () => { guest = true; who = ""; $("sheet").close(); send({action: "state"}); }}, "Грати зараз, підписатися потім"));
+      }
+    };
+    $("sheet").replaceChildren(...[me() ? topOf("Новий гравець") : el("h2", {}, "Як вас звати?"),
+      el("p", {}, "Під цим ім’ям збиратиметься ваша статистика. Ніхто інший під ним грати не зможе."),
+      el("form", {onsubmit: join}, field, wrong, go, later),
+      el("p", {className: "mut", style: "margin-top:14px"}, "Партії записуються: кидки, ходи, час, повернення й підказки. Ім’я та підсумки бачать інші гравці, а записи партій — власник гри. Тому можна взяти вигадане ім’я."),
+      me() ? el("button", {className: "btn", onclick: profile}, "Назад") : null].filter(Boolean));
+    show();
+  }
+  const show = () => { if (!$("sheet").open) { $("sheet").showModal(); $("sheet").focus(); } $("sheet").scrollTop = 0; };
+
+  // -- the player's own page: the link for another device, who else plays here ---------------
+  function profile() {
+    if (!me()) return sign();
+    const link = location.origin + location.pathname + "#k=" + me().key, box = el("input", {readOnly: true, value: link, "aria-label": "Особисте посилання", onclick: () => box.select()});
+    const copy = el("button", {className: "btn main", onclick: async () => {
+      try { await navigator.clipboard.writeText(link); copy.textContent = "Скопійовано"; keep("linked", me().name); } catch { box.select(); }
+    }}, "Скопіювати посилання");
+    const others = here().filter(p => p.name !== me().name);
+    $("sheet").replaceChildren(...[topOf(me().name), el("h2", {}, "Ваше особисте посилання"),
+      el("p", {}, "Відкрийте його на іншому пристрої, щоб грати там під своїм ім’ям. Збережіть його й на випадок, якщо браузер забуде вас."),
+      el("p", {className: "mut"}, "Нікому його не давайте: хто має посилання, той грає за вас. Незакінчена партія лишається на тому пристрої, де ви її почали."),
+      box, copy,
+      el("h2", {style: "margin-top:18px"}, "Хто ще грає на цьому пристрої"),
+      ...others.map(p => el("button", {className: "pick", onclick: () => { keep("me", p.name); location.reload(); }}, el("span", {}, p.name), el("span", {className: "mut"}, "›"))),
+      el("button", {className: "btn", onclick: sign}, "Додати гравця"),
+      el("button", {className: "btn", onclick: drawMenu}, "‹ До меню")].filter(Boolean));
+    show();
+  }
+
+  // -- everybody ---------------------------------------------------------------------------
+  async function table() {
+    let players;
+    if (!me()) return sign();
+    try { await sync(); players = (await ask("GET", "/players")).players; }
+    catch (error) { $("sheet").replaceChildren(topOf("Гравці"), el("p", {}, error.message), el("button", {className: "btn", onclick: drawMenu}, "‹ До меню")); return show(); }
+    // by the quality of play; it says little before the third game
+    const sure = p => p.games >= 3 && p.lost !== null, rank = p => sure(p) ? p.lost : 9 - p.games / 1e4;
+    players.sort((a, b) => rank(a) - rank(b));
+    $("sheet").replaceChildren(topOf("Гравці"),
+      el("table", {className: "people"}, el("tr", {}, ["Гравець", "Партій", "Перемог", "Чистих", "Втрата"].map(t => el("th", {}, t))),
+        players.map(p => el("tr", {className: p.name === me().name ? "on" : ""}, el("td", {}, p.name), el("td", {}, String(p.games)), el("td", {}, pct(p.won / p.games)),
+          el("td", {}, String(p.cleanWon)), el("td", {}, sure(p) ? p.lost.toFixed(3).replace(".", ",") : "—")))),
+      el("p", {className: "mut"}, "«Чистих» — перемог без підказок і повернень ходів. «Втрата» — скільки очок гравець у середньому віддає за хід порівняно з найкращим ходом: що менше, то краща гра. Її видно з третьої партії, за нею й упорядковано таблицю."),
+      el("button", {className: "btn", onclick: drawMenu}, "‹ До меню"));
+    show();
+  }
+
+  // -- sending ------------------------------------------------------------------------------
+  // the games of everybody who plays in this browser, each with the key of its own player: who plays may change at any moment
+  let going = null, timer = null, misses = 0;
+  const replaced = new Set();              // the keys of the others that are no longer good
+  async function send_() {
+    for (let round = 0; round < 50; round++) {
+      const games = await program({action: "outbox", who: here().filter(p => !replaced.has(p.key)).map(p => p.name)});
+      if (!games.length) break;
+      for (const {name, by, stamp, record} of games) {
+        const key = here().find(p => p.name === by)?.key;
+        if (!key || replaced.has(key)) continue;
+        try { await ask("PUT", "/game", {key, body: record}); }
+        catch (error) {
+          if (error.status === 401 && key !== me()?.key) { replaced.add(key); continue; }
+          if (![400, 413].includes(error.status)) throw error;
+          console.warn("not taken:", name, error.message);     // and will not be: do not send it for ever
+        }
+        await program({action: "sent", name, stamp});
+      }
+    }
+    misses = 0;
+  }
+  function sync() {
+    if (!me()) return Promise.resolve();
+    return going ??= send_().catch(error => {
+      misses++;
+      if (error.status === 401) { misses = 99; complain(Error("Ваше посилання замінено, партії не записуються. Відкрийте гру за новим особистим посиланням.")); }
+      touch();
+    }).finally(() => { going = null; });
+  }
+  // a while after something has happened; after five failures in a row not before the network or the player comes back
+  function touch(now) {
+    if (!me() || misses >= 5 || timer && !now) return;
+    clearTimeout(timer); timer = setTimeout(() => { timer = null; sync(); }, now ? 0 : 15000 * 2 ** misses);
+  }
+  const again = () => { if (misses < 99) misses = 0; touch(true); };
+  if (on) document.addEventListener("visibilitychange", () => document.hidden ? touch(true) : again());
+  if (on) addEventListener("online", again);
+
+  if (on) addEventListener("hashchange", () => { if (location.hash.startsWith("#k=")) location.reload(); });
+
+  // the page was opened by somebody's own link
+  async function arrive() {
+    const key = on && /^#k=([0-9a-f]{32})$/.exec(location.hash)?.[1];
+    if (!key) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (me() && me().key === key) return false;
+    let name;
+    try { ({name} = await ask("GET", "/me", {key})); }
+    catch (error) { complain(Error(error.status === 401 ? "Це посилання вже не діє." : error.message)); return false; }
+    return new Promise(done => {
+      $("sheet").replaceChildren(el("h2", {}, `Грати тут як ${name}?`), el("p", {}, "Це особисте посилання гравця. Погоджуйтеся, лише якщо це ви."),
+        el("button", {className: "btn main", onclick: () => { enter(name, key); keep("linked", name); location.reload(); }}, `Так, я ${name}`),
+        el("button", {className: "btn", onclick: () => $("sheet").close()}, "Ні"));
+      $("sheet").addEventListener("close", () => done(false), {once: true});       // also with Esc or a touch beside it: the game must begin
+      show();
+    });
+  }
+  return {on, me, sign, profile, table, touch, arrive, needed: () => on && !me() && !guest, unsaved: () => !!me() && keep("linked") !== me().name};
 })();
 </script>
 <script>
@@ -770,7 +969,7 @@ let pilot = saved("self") !== "0";
 const start = {human: "0", first: "", level: "strong", manual: "", ...parsed(saved("start"))};
 
 // who plays here: "" is the owner of the computer, null is not known yet
-let who = inside ? "" : saved("who") ?? (["127.0.0.1", "localhost"].includes(location.hostname) ? "" : null);
+let who = inside ? people.needed() ? null : "" : saved("who") ?? (["127.0.0.1", "localhost"].includes(location.hostname) ? "" : null);
 
 let S = null;            // the game, as the program last told it
 let V = null, at = null; // the review shown instead of the game, and the move opened in it
@@ -835,6 +1034,7 @@ function wished() { const data = wish; wish = null; send(data); }
 // what happens by itself: the opponent's turn, our dice, the review at the end
 function next() {
   clearTimeout(timer);
+  if (inside && S) people.touch(S.phase === "over");
   if (!S || V) return;
   if (S.phase === "over") return watch();
   if (S.phase === "move" && S.forced && pilot && only) timer = setTimeout(() => send({action: "forced"}), 700);
@@ -859,6 +1059,7 @@ async function watch() {
   draw();
   if (R.error) complain(Error("Розбір не вдався: " + R.error));
   else if (!R.done) polling = setTimeout(watch, 1200);
+  else if (inside) people.touch(true);
 }
 
 // -- the board ----------------------------------------------------------------
@@ -1130,12 +1331,12 @@ function hearing() {
       hiss = ear.createBuffer(1, ear.sampleRate / 4, ear.sampleRate);
       const data = hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (ear.state !== "running") ear.resume();
+    if (ear.state !== "running") ear.resume().catch(() => {});
     return ear;
   } catch { return null; }
 }
-// a browser lets a page sound only after it has been touched
-for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, hearing, {capture: true, passive: true});
+// a browser lets a page sound only after it has been touched, and on an iPhone it is the lifted finger that counts, not the first contact
+for (const kind of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(kind, hearing, {capture: true, passive: true});
 function fade(at, loud, long) {
   const g = ear.createGain();
   g.gain.setValueAtTime(loud, at); g.gain.exponentialRampToValueAtTime(.0005, at + long);
@@ -1151,6 +1352,12 @@ function knock(at, pitch, loud) {          // wood on wood: a short dull tone an
 function bell(at, pitch, loud, long) { const tone = ear.createOscillator(); tone.type = "triangle"; tone.frequency.value = pitch; tone.connect(fade(at, loud, long)); tone.start(at); tone.stop(at + long); }
 function play(what) {
   if (document.hidden || !hearing()) return;
+  if (ear.state === "running") return strike(what);
+  // still asleep: heard at once or not at all, or everything missed would sound together at the first touch
+  const asked = performance.now();
+  ear.resume().then(() => { if (sound && performance.now() - asked < 300) strike(what); }, () => {});
+}
+function strike(what) {
   const t = ear.currentTime + .01, any = (a, b) => a + Math.random() * (b - a);
   if (what === "click") knock(t, any(300, 360), .34);
   if (what === "off") { knock(t, 210, .3); knock(t + .08, 430, .2); }
@@ -1219,6 +1426,7 @@ function note(c, ...kids) {
     t > 1 && t < 4 && (c.why || []).length ? el("div", {className: "why"}, "Кращий хід лишає:", el("ul", {}, c.why.slice(0, 4).map(w => el("li", {}, w)))) : null);
 }
 const btn = (label, act, main, on = true) => el("button", {className: "btn" + (main ? " main" : ""), disabled: !on || busy, onclick: typeof act === "string" ? () => send({action: act}) : act}, label);
+const arrow = (sign, name, act, on) => el("button", {className: "btn arrow", "aria-label": name, disabled: !on || busy, onclick: act}, sign);
 
 // opened as a file there is no program behind the page, so it can only lead to the real one
 const served = inside || location.protocol.startsWith("http"), REAL = "http://127.0.0.1:8766/";
@@ -1265,7 +1473,9 @@ function drawTexts() {
   if (fly) title = fly.player === S.human ? `${alone || "Єдиний хід"}: ${fly.roll.join("-")}` : `Суперник: ${fly.roll.join("-")}`;
   else if (S.phase === "over") {
     title = S.result.winner === S.human ? "Ви перемогли!" : "Ви програли";
-    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Без марсу: одне очко."), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R), sameDice(S.folder && S.folder.split("/").pop()));
+    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Без марсу: одне очко."), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R),
+      inside && people.me() ? el("div", {}, people.unsaved() ? el("div", {className: "note t4"}, el("div", {}, "Збережіть своє особисте посилання: з ним ви не загубите ім’я та статистику."), el("div", {className: "row"}, el("button", {className: "small", onclick: people.profile}, "Моє посилання"))) : null,
+        el("button", {className: "pick", onclick: people.table}, el("span", {}, "Таблиця гравців"), el("span", {className: "mut"}, "›"))) : null, sameDice(S.folder && S.folder.split("/").pop()));
     keys.push(btn("Нова партія", openMenu), btn("Розбір партії", openReview, true));
   } else if (S.phase === "roll" && S.manual) {
     title = mine ? "Ваші кубики" : "Його кубики";
@@ -1366,7 +1576,7 @@ function drawReview(panel, actions) {
     const r = V.turns[at], more = costly.find(i => i > at), who = r.player === me ? "Ви" : "Суперник";
     $("status").textContent = `Хід ${r.n} з ${V.turns.length}`;
     panel.replaceChildren(note({...r, who}, r.loss >= .005 ? pair(r.player === me ? "Як зіграли ви" : "Як зіграно", r) : null, r.player === me && r.choices > 1 && V.name ? el("div", {className: "row"}, el("button", {className: "small", disabled: busy, onclick: () => playFrom(V.name, r.n, V.live)}, "↶ Грати звідси")) : null));
-    return actions.replaceChildren(btn("‹", () => open(at - 1), false, at > 0), btn("›", () => open(at + 1), false, at < V.turns.length - 1),
+    return actions.replaceChildren(arrow("‹", "Попередній хід", () => open(at - 1), at > 0), arrow("›", "Наступний хід", () => open(at + 1), at < V.turns.length - 1),
       btn("Підсумок", () => open(null)), btn("Ще помилка", () => open(more), true, more !== undefined));
   }
   $("status").textContent = "Розбір партії";
@@ -1444,6 +1654,7 @@ function chart() {
 
 // -- who plays ----------------------------------------------------------------------
 async function askWho() {
+  if (inside) return people.sign();
   let names;
   try { names = (await api({action: "players", who: ""})).players; } catch (error) { return complain(error); }
   const choose = async name => {
@@ -1473,11 +1684,11 @@ function drawMenu() {
   const flip = (label, on, set, {note, lead, off} = {}) => el("button", {className: "switch" + (lead ? " lead" : ""), role: "switch", "aria-checked": on, disabled: !!off, onclick: () => { set(!on); drawMenu(); draw(); if (!busy) next(); }},
     el("span", {}, label, note ? el("small", {}, note) : null), el("i"));
   const keep = (key, set) => v => { set(v); saved(key, v ? "1" : "0"); };
-  const fresh = [
+  const fresh = [el("div", {className: "pairs"},
     seg("Ваш колір", "human", [["0", "Світлі"], ["1", "Червоні"]]),
     seg("Починає", "first", [["", "Жереб"], ["me", "Я"], ["opponent", "Суперник"]]),
     seg("Суперник", "level", [["strong", "Сильний"], ["quick", "Трохи слабший"]]),
-    seg("Кубики", "manual", [["", "Кидає програма"], ["1", "Вписую сам"]]),
+    seg("Кубики", "manual", [["", "Кидає програма"], ["1", "Вписую сам"]])),
     el("button", {className: "btn main", onclick: () => {
       if (going && !confirm("Почати нову партію замість цієї?")) return;
       $("sheet").close(); R = null;
@@ -1501,7 +1712,9 @@ function drawMenu() {
       el("button", {className: "btn", onclick: openArchive}, "Минулі розбори"),
       el("button", {className: "btn", onclick: openDice}, "Чи чесні кубики"),
       el("button", {className: "btn", onclick: openRules}, "Правила"),
-      inside ? null : el("button", {className: "btn", onclick: askWho}, `Грає: ${who || "господар"}`)].filter(Boolean)));
+      inside && people.on ? el("button", {className: "btn", onclick: people.table}, "Гравці") : null,
+      inside ? people.on ? el("button", {className: "btn", onclick: people.profile}, people.me() ? `Грає: ${people.me().name}` : "Підписатися") : null : el("button", {className: "btn", onclick: askWho}, `Грає: ${who || "господар"}`),
+      inside ? null : el("button", {className: "btn", onclick: () => { location.href = "/stats"; }}, "Статистика мінігри")].filter(Boolean)));
 }
 const backToMenu = () => el("button", {className: "btn", onclick: drawMenu}, "‹ До меню");
 
@@ -1552,18 +1765,24 @@ async function openArchive() {
 }
 
 // -- all together -------------------------------------------------------------------
+// the room is what is left inside the notch and the home indicator: they are the padding of #app
 function fit() {
+  const app = $("app"), edge = getComputedStyle(app), gap = (a, b) => parseFloat(edge[a]) + parseFloat(edge[b]);
   const wide = matchMedia("(orientation:landscape) and (min-width:480px)").matches;
-  const w = wide ? innerWidth - Math.max(250, Math.min(390, .42 * innerWidth + 20)) : innerWidth, h = wide ? innerHeight - 20 : Math.min(innerHeight * .56, w * 1.25);
+  const W0 = app.clientWidth - gap("paddingLeft", "paddingRight"), H0 = app.clientHeight - gap("paddingTop", "paddingBottom");
+  // on its side the board is never wider than 720:600, the words get the rest
+  const tall = H0 - 20, side = Math.max(230, Math.min(370, Math.max(.42 * innerWidth, W0 - 26 - tall * 1.2)));
+  const w = wide ? W0 - side - 26 : W0, h = wide ? tall : Math.min(H0 * .56, w * 1.25);
   H = Math.round(Math.max(600, Math.min(900, 720 * h / w)));
-  $("board").style.height = $("wood").style.height = wide ? "" : Math.min(h, w * H / W) + "px";
+  app.style.setProperty("--side", side + "px");
+  $("board").style.height = $("wood").style.height = (wide ? h : Math.min(h, w * H / W)) + "px";
 }
 function draw() { $("app").classList.toggle("reading", !!V && at === null); drawBoard(); drawTexts(); }
 $("menu").onclick = openMenu;
 const setTalk = on => { talk = on; saved("talk", on ? "1" : "0"); peek = false; draw(); };
 const setPilot = on => { pilot = on; saved("self", on ? "1" : "0"); clearTimeout(timer); draw(); if (!busy) next(); };
 $("talk").onclick = () => { setTalk(!talk); toast(talk ? "Коментарі ввімкнено" : "Коментарі вимкнено", true); };
-const setSound = on => { sound = on; saved("sound", on ? "1" : "0"); if (on) play("click"); draw(); };
+const setSound = on => { sound = on; saved("sound", on ? "1" : "0"); if (on) play("click"); else ear?.suspend().catch(() => {}); draw(); };
 $("sound").onclick = () => { setSound(!sound); toast(sound ? "Звук увімкнено" : "Звук вимкнено", true); };
 $("self").onclick = () => { setPilot(!pilot); toast(pilot ? "Автохід увімкнено" : "Автохід вимкнено: кидаєте, ходите й завершуєте хід самі", true); };
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };
@@ -1577,7 +1796,8 @@ addEventListener("keydown", e => {
   if (way > 0 && S.ahead) send({action: "forward", step: true});
 });
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });      // brought back asleep by the "back" button
-addEventListener("resize", () => { fit(); draw(); });
+// not "resize": when an iPhone is turned, that comes before the new edges are known
+new ResizeObserver(() => { fit(); draw(); }).observe($("app"));
 // the same game may have gone on from another device
 document.addEventListener("visibilitychange", async () => {
   if (inside || document.hidden || V || busy || who === null) return;
@@ -1586,7 +1806,7 @@ document.addEventListener("visibilitychange", async () => {
   if (out && !busy && !V && JSON.stringify({...out, hints: null}) !== JSON.stringify({...S, hints: null})) { S = out; picked = typed = shown = null; peek = false; draw(); next(); }
 });
 fit(); draw();
-if (served) send({action: "state"});
+if (served) (inside ? people.arrive() : Promise.resolve()).then(() => send({action: "state"}));
 else fetch(REAL, {mode: "no-cors"}).then(() => location.replace(REAL)).catch(() => {});
 </script>
 </html>
