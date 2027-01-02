@@ -1921,6 +1921,20 @@ function lessonRow(net, key, n) {
 }
 const reached = (goal, side) => goal === "home" ? !side.slice(0, 18).some(Boolean) : (goal || []).every(p => side[p]);
 
+// -- the score: of all games against the program, and of the series since the player began it anew ------
+const COUNTED = ["games", "won", "lost", "mars", "marsed", "left", "again", "back", "hint"];
+const nothing = () => Object.fromEntries(COUNTED.map(key => [key, 0]));
+const added = (a, b) => Object.fromEntries(COUNTED.map(key => [key, (a[key] || 0) + (b[key] || 0)]));
+// games from before 28.12.2026 have only the chronicle to tell it, the oldest not even that
+const countsOf = ({counts, log}) => counts || Object.fromEntries(["back", "hint"].map(kind => [kind, (log || []).filter(e => e[1] === kind).length]));
+// what one game adds to the score; `present`: it is the one on the board, so it is not left yet
+function scoreOf(game, present) {
+  const {back, hint} = countsOf(game), {turns} = game, end = turns[turns.length - 1];
+  if (game.begin || game.real || game.live || !turns.length && !back) return nothing();
+  const over = !!end && !sum(end.end[end.player]), won = over && end.player === game.human, mars = over && sum(end.end[1 - end.player]) === 15;
+  return {games: +over, won: +won, lost: +(over && !won), mars: +(mars && won), marsed: +(mars && !won), left: +(!over && !present), again: +!!game.origin, back, hint};
+}
+
 // -- one game: roll → (move for the human) → roll … → over ------------------------
 const refuse = text => { throw Error(text); };
 class Game {
@@ -1930,7 +1944,8 @@ class Game {
     Object.defineProperty(this, "net", {value: net});
     Object.assign(this, {human, level, manual, sides: [START, START], player: first ?? Math.floor(2 * Math.random()),
       phase: "roll", dice: null, moved: [], history: [], turns: [], last: null, result: null, comment: null,
-      ahead: null, queue: [], origin: null, begin: null, auto: false, win: .5, name: null, began: Date.now(), log: [], live: false, real: false});
+      ahead: null, queue: [], origin: null, begin: null, auto: false, win: .5, name: null, began: Date.now(), log: [], live: false, real: false,
+      counts: {back: 0, hint: 0}});
     if (begin) { Object.assign(this, {begin, sides: begin.sides, player: begin.player}); this.win = this.outset(); }
     this.note("new");
   }
@@ -1946,6 +1961,7 @@ class Game {
   plain() { return JSON.parse(JSON.stringify({...this, moved: [], auto: false})); }
   static from(net, plain) {
     const game = Object.assign(new this(net), {began: null, log: null}, plain);
+    if (!plain.counts) game.counts = countsOf(plain);
     if (game.comment) game.comment.checking = false;           // broken off with the page
     return game;
   }      // games from before 25.12.2026 have no chronicle
@@ -2168,6 +2184,7 @@ class Review {
 const fits = ({game, review}) => !!review && review.done && review.turns.length === game.turns.length
   && review.turns.every((r, i) => r.player === game.turns[i].player && same(r.chosen, game.turns[i].end[r.player]));
 
+const later = (a, b) => !a || b && b.at > a.at ? b || null : a;
 // -- all the games of this browser ------------------------------------------------------
 // store: {all: {name: {game, review}}, put(name, entry), drop(name)}; playOut(side, opp) → a promise of its value
 class Table {
@@ -2219,7 +2236,25 @@ class Table {
     const {game} = this;
     if (!game.turns.length && !game.begin && !this.store.all[game.name]) return;       // begun, but nothing has happened yet
     this.store.put(game.name, {by: this.me, ...this.store.all[game.name], game: game.plain()});
-    this.names().slice(KEEP).forEach(name => this.store.drop(name));
+    this.names().slice(KEEP).filter(name => name !== game.name).reverse().forEach(name => this.forget(name));
+  }
+  // An old game goes, its share of the score stays: with the oldest of the games that are kept
+  forget(name) {
+    const {game, past, base} = this.store.all[name], heir = this.names().filter(other => other !== name).pop(), to = this.store.all[heir];
+    this.store.put(heir, {...to, past: added(added(past || {}, to.past || {}), scoreOf(game)), base: later(base, to.base)});
+    this.store.drop(name);
+  }
+  // the series is what has been added since `base`, the score as it was when the player began the series
+  score(reset) {
+    const names = this.names(), entries = names.map(name => this.store.all[name]), here = this.game && this.game.name;
+    const total = names.reduce((all, name) => added(added(all, scoreOf(this.store.all[name].game, name === here)), this.store.all[name].past || {}), nothing());
+    let base = entries.reduce((last, entry) => later(last, entry.base), null);
+    if (reset && names.length) {
+      base = {...total, at: Math.max(Date.now(), base ? base.at + 1 : 0)};
+      this.store.put(names[names.length - 1], {...entries[entries.length - 1], base});
+    }
+    // a game that was left may be taken up again, and then there is one less of them
+    return {total, series: Object.fromEntries(COUNTED.map(key => [key, Math.max(0, total[key] - (base ? base[key] || 0 : 0))])), since: base ? base.at : null};
   }
   archive() {
     return this.names().map(name => [name, this.store.all[name].review]).filter(([, review]) => review).map(([name, review]) => {
@@ -2289,7 +2324,7 @@ class Table {
       if (!old.turns.length) refuse("у тій партії ще не було ходів");
       const first = old.turns[0].player;
       if (data.at !== undefined) {         // from that turn of the old game, which itself is kept
-        game = Game.from(this.net, {...JSON.parse(JSON.stringify(old)), queue: [], ahead: null, began: Date.now(), log: [], live: false, manual: old.live ? false : old.manual});
+        game = Game.from(this.net, {...JSON.parse(JSON.stringify(old)), queue: [], ahead: null, began: Date.now(), log: [], counts: {back: 0, hint: 0}, live: false, manual: old.live ? false : old.manual});
         game.note("new");
         game.rewind(data.at);
         game.origin = {name: data.again, swapped: false, at: data.at};
@@ -2350,6 +2385,7 @@ class Table {
     if (action === "outbox") return this.outbox(data.who);
     if (action === "sent") return this.sent(data.name, data.stamp);
     if (action === "dice") return this.dice();
+    if (action === "score") return this.score(!!data.reset);
     if (action === "practise") return this.practise(data);
     if (action === "school") return {lessons: Object.fromEntries(Object.entries(SCHOOL).map(([key, rows]) => [key, rows.map(e => e.id)]))};
     if (action === "mistakes") return {mistakes: this.mistakes()};
@@ -2362,10 +2398,11 @@ class Table {
     else if (action === "ends" && this.game.live) return this.game.ends();
     else if (action === "roll") { const own = this.game.player === this.game.human; this.game.roll(data.dice); if (own) this.game.note("roll", this.game.turns.length + 1); }
     else if (action === "move") this.game.move(data.from, data.to);
-    else if (action === "hint") { hints = this.game.hint(); this.game.note("hint", this.game.turns.length + 1); }
+    else if (action === "hint") { hints = this.game.hint(); this.game.counts.hint++; this.game.note("hint", this.game.turns.length + 1); }
     else if (["back", "forward"].includes(action)) {
       const from = this.game.turns.length + 1;
       if (action === "back") this.game.back(data.n); else this.game.forward(!!data.step);
+      if (action === "back") this.game.counts.back++;
       this.game.note(action, this.game.turns.length + 1, from);
     }
     else if (action === "confirm") {
@@ -2849,7 +2886,20 @@ async function send(data, dragged = false) {
   busy = false;
   if (wish) return wished();
   draw(); next(); closer();
+  if (["new", "open", "state"].includes(data.action) || S && S.phase === "over") keepScore();
 }
+// the score against the program: of all games, and of the series that the player begins anew when they like
+let tally = null;
+async function keepScore() {
+  const out = await api({action: "score"}).catch(() => null);
+  if (!out) return;
+  await lifted();
+  tally = out;
+  if (S && S.phase === "over" && !S.live && !V && !D && !busy && !setup.on) drawTexts();
+}
+const versus = (a, b) => `${a}\u00a0:\u00a0${b}`, counts = s => Object.values(s).some(Boolean);
+const scoreRow = () => tally && counts(tally.total) ? el("button", {className: "pick", style: "background:var(--raise)", onclick: openScore},
+  el("span", {}, "Рахунок серії ", el("b", {}, versus(tally.series.won, tally.series.lost)), ", усього ", el("b", {}, versus(tally.total.won, tally.total.lost))), el("span", {className: "mut"}, "›")) : null;
 // a comment may still be looked at closer: fetch it when it is ready, without touching the board
 let looking = null;
 function closer() {
@@ -3344,7 +3394,7 @@ function drawTexts() {
   if (fly) title = fly.player === S.human ? `${alone || "Єдиний хід"}: ${fly.roll.join("-")}` : `Суперник: ${fly.roll.join("-")}`;
   else if (S.phase === "over") {
     title = S.result.winner === S.human ? "Ви перемогли!" : "Ви програли";
-    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Без марсу: одне очко."), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R),
+    words.push(el("p", {}, S.result.mars ? "Марс: два очки." : "Без марсу: одне очко."), S.setup || S.real ? null : scoreRow(), R && R.turns.length ? el("p", {}, fortune(R).text) : null, progress(R),
       el("div", {className: "row"}, R && R.done && !S.setup ? el("button", {className: "small", onclick: school.growth}, "Мій поступ") : null, inside ? el("button", {className: "small", onclick: share}, "Поділитися") : null),
       inside && people.me() ? el("div", {}, people.unsaved() ? el("div", {className: "note t4"}, el("div", {}, "Збережіть своє особисте посилання: з ним ви не загубите ім’я та статистику."), el("div", {className: "row"}, el("button", {className: "small", onclick: people.profile}, "Моє посилання"))) : null,
         el("button", {className: "pick", onclick: people.table}, el("span", {}, "Таблиця гравців"), el("span", {className: "mut"}, "›"))) : null, sameDice(S.folder && S.folder.split("/").pop(), S.setup));
@@ -3640,11 +3690,12 @@ function drawMenu() {
     seg("Починає", "first", [["", "Жереб"], ["me", "Я"], ["opponent", "Суперник"]]),
     seg("Суперник", "level", [["strong", "Сильний"], ["quick", "Трохи слабший"]]),
     seg("Кубики", "manual", [["", "Кидає програма"], ["1", "Вписую сам"]])),
+    scoreRow(),
     el("button", {className: "btn main", onclick: () => {
       if (going && !confirm("Почати нову партію замість цієї?")) return;
       $("sheet").close(); R = null;
       send({action: "new", human: +start.human, first: start.first, level: start.level, manual: !!start.manual});
-    }}, "Почати")];
+    }}, "Почати")].filter(Boolean);
   const settings = [
     el("div", {className: "group"},
       flip("Автохід", pilot, setPilot, {lead: true, note: pilot ? "Програма робить за вас те, де нема що вибирати. Швидко вимкнути: «Авто» вгорі." : "Вимкнено: кидаєте, ходите й завершуєте хід самі."}),
@@ -3657,7 +3708,7 @@ function drawMenu() {
     el("div", {className: "field"}, el("span", {}, "Дошка"), el("div", {className: "looks"}, Object.entries(BOARDS).map(([key, b]) => el("button", {"aria-pressed": look === key, onclick: () => { look = key; saved("look", key); drawBoard(); drawMenu(); }},
       el("i", {style: `background:linear-gradient(90deg,${b.frame[0]} 0 12%,${b.field[0]} 12% 34%,${b.light[0]} 34% 48%,${b.field[1]} 48% 62%,${b.dark[0]} 62% 76%,${b.field[0]} 76% 88%,${b.frame[1]} 88%)`}), b.name))))];
   const other = (label, act) => el("button", {className: "btn", onclick: act}, label);
-  const more = [el("button", {className: "pick", style: "background:var(--raise)", onclick: school.open}, el("span", {}, el("b", {}, "Школа"), ": вправи, ваші помилки й поступ"), el("span", {className: "mut"}, "›")),
+  const more = [scoreRow(), el("button", {className: "pick", style: "background:var(--raise)", onclick: school.open}, el("span", {}, el("b", {}, "Школа"), ": вправи, ваші помилки й поступ"), el("span", {className: "mut"}, "›")),
     el("button", {className: "pick", style: "background:var(--raise)", onclick: () => { $("sheet").close(); recorder.begin(); }}, el("span", {}, el("b", {}, "Записати партію"), " за справжньою дошкою, потім розбір"), el("span", {className: "mut"}, "›")),
     el("button", {className: "pick", style: "background:var(--raise);margin-bottom:12px", onclick: () => { $("sheet").close(); setup.open(); }}, el("span", {}, el("b", {}, "Позиція з дошки"), ": знайти найкращий хід"), el("span", {className: "mut"}, "›")),
     el("div", {className: "more"}, ...[
@@ -3665,12 +3716,30 @@ function drawMenu() {
       other("Минулі партії", openArchive), other("Чи чесні кубики", openDice), other("Правила", openRules), installable() ? other("На екран телефона", openInstall) : null,
       inside && people.on ? other("Гравці", people.table) : null,
       inside ? people.on ? other(people.me() ? `Грає: ${people.me().name}` : "Підписатися", people.profile) : null : other(`Грає: ${who || "господар"}`, askWho),
-      inside ? null : other("Статистика мінігри", () => { location.href = "/stats"; })].filter(Boolean))];
+      inside ? null : other("Статистика мінігри", () => { location.href = "/stats"; })].filter(Boolean))].filter(Boolean);
   $("sheet").replaceChildren(topOf("Меню"),
     el("div", {className: "seg tabs"}, [["new", "Нова партія"], ["settings", "Налаштування"], ["more", "Ще"]].map(([key, text]) => el("button", {"aria-pressed": tab === key, onclick: () => { tab = key; drawMenu(); $("sheet").scrollTop = 0; }}, text))),
     ...{new: fresh, settings, more}[tab]);
 }
 const backToMenu = () => el("button", {className: "btn", onclick: drawMenu}, "‹ До меню");
+
+// the two scores side by side, and what the player did besides playing on
+async function openScore(reset) {
+  try { tally = await api({action: "score", reset: reset === true}); } catch (error) { $("sheet").close(); return complain(error); }
+  const {total, series, since} = tally, line = (label, f, note) => el("tr", {}, el("td", {}, label, note ? el("span", {style: "display:block;font-size:13px;line-height:1.3"}, note) : null), el("td", {}, f(series)), el("td", {}, f(total)));
+  const day = since && new Date(since).toLocaleDateString("uk-UA", {day: "2-digit", month: "2-digit", year: "numeric"});
+  $("sheet").replaceChildren(...[topOf("Рахунок"),
+    el("table", {}, el("tr", {}, el("th", {}, "Ви : програма"), el("th", {}, "Серія"), el("th", {}, "Усього")),
+      line("Партії", s => versus(s.won, s.lost)), line("Очки", s => versus(s.won + s.mars, s.lost + s.marsed), "марс рахується за два"), line("Марси", s => versus(s.mars, s.marsed)),
+      line("Рестарти", s => String(s.left), "нову почато, а цю не дограно"), line("Відмотування", s => String(s.back), "повернення до попередніх ходів"),
+      line("Повтори", s => String(s.again), "ті самі кидки або гра з того самого місця"), line("Підказки", s => String(s.hint))),
+    el("p", {className: "mut", style: "font-size:14px"}, `${day ? `Серія триває з ${day}. ` : ""}Партії з введеної позиції та зі справжньої дошки не рахуються.${inside ? " Рахунок свій на кожному пристрої." : ""}`),
+    el("button", {className: "btn", disabled: !counts(series), onclick: () => { if (confirm("Почати серію з нуля? Загальний рахунок лишиться.")) openScore(true); }}, "Почати серію з нуля"),
+    backToMenu()]);
+  if (!$("sheet").open) { $("sheet").showModal(); $("sheet").focus(); }
+  $("sheet").scrollTop = 0;
+  if (S && S.phase === "over") draw();
+}
 
 // what the dice have really been in all the games, beside what honest dice do
 async function openDice() {
